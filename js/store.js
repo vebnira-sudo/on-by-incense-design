@@ -628,7 +628,7 @@ export async function bootChrome() {
     if (navCount) navCount.textContent = String(cartTotalCount());
   });
   try {
-    settings = { ...settings, ...(await api("/api/settings")) };
+    settings = { ...settings, ...(await api("/api/settings", { cache: "no-store" })) };
     updateNavSettings(settings);
     renderFooter(settings);
   } catch (_error) {}

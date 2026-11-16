@@ -139,7 +139,7 @@ def copy_starting_images() -> None:
         except FileExistsError:
             # Another initializer may have copied this file first; never overwrite it.
             continue
-
+        
 
 def initialize_admin_from_environment() -> None:
     """Bootstrap a new admin, or apply one explicitly requested reset once."""

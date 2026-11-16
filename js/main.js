@@ -99,16 +99,80 @@ function safeStoreHref(value, fallback) {
   return fallback;
 }
 
+function configureHeroImage(value) {
+  const heroImage = byId("hero-image");
+  if (!heroImage) return;
+
+  if (heroImage.dataset.loadHandlersReady !== "true") {
+    const revealCurrentImage = function () {
+      const expectedUrl = heroImage.dataset.expectedSrc;
+      if (
+        expectedUrl &&
+        heroImage.currentSrc === expectedUrl &&
+        heroImage.complete &&
+        heroImage.naturalWidth > 0
+      ) {
+        heroImage.classList.add("is-loaded");
+      }
+    };
+    heroImage.addEventListener("load", revealCurrentImage);
+    heroImage.addEventListener("error", function () {
+      const expectedUrl = heroImage.dataset.expectedSrc;
+      if (expectedUrl && heroImage.currentSrc === expectedUrl) {
+        heroImage.classList.remove("is-loaded");
+      }
+    });
+    heroImage.dataset.loadHandlersReady = "true";
+  }
+
+  const image = String(value || "").trim();
+  const localImage = /^images\/[A-Za-z0-9 _().-]+\.(jpe?g|png|webp|avif)$/i.test(image);
+  const rootRelativeImage = image.startsWith("/") && !image.startsWith("//");
+  const remoteImage = /^https:\/\//i.test(image);
+  if (!image || !(localImage || rootRelativeImage || remoteImage)) {
+    heroImage.classList.remove("is-loaded");
+    heroImage.removeAttribute("src");
+    delete heroImage.dataset.expectedSrc;
+    return;
+  }
+
+  let imageUrl;
+  try {
+    imageUrl = new URL(image, window.location.href).href;
+  } catch (_error) {
+    heroImage.classList.remove("is-loaded");
+    heroImage.removeAttribute("src");
+    delete heroImage.dataset.expectedSrc;
+    return;
+  }
+
+  if (heroImage.dataset.expectedSrc === imageUrl) {
+    if (
+      heroImage.currentSrc === imageUrl &&
+      heroImage.complete &&
+      heroImage.naturalWidth > 0
+    ) {
+      heroImage.classList.add("is-loaded");
+    }
+    return;
+  }
+
+  heroImage.classList.remove("is-loaded");
+  heroImage.dataset.expectedSrc = imageUrl;
+  heroImage.src = imageUrl;
+  if (
+    heroImage.currentSrc === imageUrl &&
+    heroImage.complete &&
+    heroImage.naturalWidth > 0
+  ) {
+    heroImage.classList.add("is-loaded");
+  }
+}
+
 function configureHomeContent() {
   const description = byId("hero-description");
   if (description && settings.hero_description) description.textContent = settings.hero_description;
-  const image = String(settings.hero_image || "").trim();
-  const localImage = /^images\/[A-Za-z0-9 _().-]+\.(jpe?g|png|webp|avif)$/i.test(image);
-  if (image && (localImage || image.startsWith("/") || /^https:\/\//i.test(image))) {
-    const art = byId("hero-art");
-    const imageUrl = localImage ? new URL(image, window.location.href).href : image;
-    if (art) art.style.backgroundImage = 'linear-gradient(180deg, rgba(18,18,16,.02), rgba(18,18,16,.44)), url("' + imageUrl.replace(/["\\\n\r]/g, "") + '")';
-  }
+  configureHeroImage(settings.hero_image);
   const cta = byId("hero-primary-cta");
   if (cta) {
     cta.href = safeStoreHref(settings.hero_cta_url, "/shop.html");
@@ -1036,6 +1100,22 @@ async function initialize() {
   if (page === "confirmation") initConfirmation();
   initScrollReveals();
 }
+
+window.addEventListener("pageshow", function (event) {
+  if (!event.persisted || document.body.dataset.page !== "home") return;
+  const heroImage = byId("hero-image");
+  if (heroImage) {
+    heroImage.classList.remove("is-loaded");
+    heroImage.removeAttribute("src");
+    delete heroImage.dataset.expectedSrc;
+  }
+  api("/api/settings", { cache: "no-store" })
+    .then(function (latestSettings) {
+      settings = { ...settings, ...latestSettings };
+      configureHomeContent();
+    })
+    .catch(function () {});
+});
 
 initialize().catch(function (error) {
   console.error("Storefront initialization failed", error);

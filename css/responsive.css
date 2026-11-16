@@ -1,0 +1,175 @@
+/* Fluid storefront typography and consistent interaction feedback. */
+
+:root {
+  --fluid-body-size: clamp(0.875rem, calc(0.84rem + 0.16vw), 1rem);
+  --fluid-copy-size: clamp(0.8125rem, calc(0.79rem + 0.14vw), 0.9375rem);
+  --fluid-control-size: clamp(0.75rem, calc(0.72rem + 0.14vw), 0.875rem);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: var(--fluid-body-size);
+}
+
+.eyebrow {
+  font-size: clamp(0.625rem, calc(0.6rem + 0.1vw), 0.75rem) !important;
+}
+
+p:not(.eyebrow):not(.hero-note):not(.offer-footnote) {
+  font-size: var(--fluid-copy-size) !important;
+  line-height: 1.7;
+}
+
+label:not(.visually-hidden),
+input,
+textarea,
+select,
+.button,
+.text-link,
+.text-button,
+.main-nav a,
+.footer-main a,
+.breadcrumbs a,
+.product-details-link,
+.product-add-button,
+.remove-item,
+button:not(.nav-icon):not(.menu-toggle):not(.drawer-close):not(.icon-button):not(.gallery-thumbnail):not(.zoom-button),
+:where(a:not(.brand):not(.footer-brand)) {
+  font-size: var(--fluid-control-size) !important;
+}
+
+h1,
+h2,
+h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+h1 a,
+h2 a,
+h3 a {
+  font-size: inherit !important;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6.25vw, 5.625rem) !important;
+}
+
+.page-hero h1 {
+  font-size: clamp(2.375rem, 5vw, 4.625rem) !important;
+}
+
+.about-hero h1 {
+  font-size: clamp(2.5rem, 6.6vw, 5.125rem) !important;
+}
+
+.page-title h1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.25rem) !important;
+}
+
+.confirmation-wrap h1 {
+  font-size: clamp(2.5rem, 5.5vw, 4.1875rem) !important;
+}
+
+.product-detail-copy h1 {
+  font-size: clamp(2.125rem, 4.4vw, 3.5625rem) !important;
+}
+
+.intro-band h2,
+.section-heading h2,
+.story-copy h2,
+.visit-strip h2,
+.about-manifesto h2,
+.about-values-heading h2,
+.about-visit h2,
+.shop-offer-card h2 {
+  font-size: clamp(2rem, 4.1vw, 3.625rem) !important;
+}
+
+.filter-heading h2,
+.drawer-head h2,
+.empty-state h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem) !important;
+}
+
+.footer-column h2 {
+  font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 1rem) !important;
+}
+
+.checkout-summary h2 {
+  font-size: clamp(1.375rem, 1.8vw, 1.625rem) !important;
+}
+
+.drawer-line h3,
+.why-us-grid h3 {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem) !important;
+}
+
+.offer-band h2 {
+  font-size: clamp(2rem, 3.8vw, 3.3125rem) !important;
+}
+
+.contact-card h2 {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem) !important;
+}
+
+.contact-enquiry-copy h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.625rem) !important;
+}
+
+.cart-row h2 {
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem) !important;
+}
+
+.cart-summary h2 {
+  font-size: clamp(1.375rem, 2vw, 1.625rem) !important;
+}
+
+.cart-empty h2 {
+  font-size: clamp(1.875rem, 3.4vw, 2.125rem) !important;
+}
+
+.category-name {
+  font-size: clamp(1.375rem, 2.2vw, 2rem) !important;
+}
+
+.product-info h3,
+.about-values h3,
+.why-us-grid h3 {
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem) !important;
+}
+
+.category-tile,
+.product-card,
+.product-photo,
+.story-art,
+a,
+button,
+[role="button"],
+input,
+textarea,
+select,
+summary {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-in-out;
+}
+
+a:active {
+  opacity: 0.78;
+}
+
+button:active,
+[role="button"]:active {
+  opacity: 0.84;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

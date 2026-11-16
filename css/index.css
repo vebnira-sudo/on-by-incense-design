@@ -6,12 +6,13 @@
 
 .hero {
   position: relative;
-  min-height: 622px;
+  height: min(680px, calc(100vh - 90px));
+  min-height: 520px;
   display: grid;
-  grid-template-columns: 1fr 0.92fr;
+  grid-template-columns: 1fr 0.98fr;
   align-items: center;
   overflow: hidden;
-  padding: 55px max(7vw, calc((100vw - 1180px) / 2));
+  padding: 32px max(7vw, calc((100vw - 1180px) / 2));
   background: var(--ink);
   color: var(--white);
 }
@@ -20,17 +21,20 @@
   position: relative;
   z-index: 2;
   max-width: 580px;
-  padding: 20px 0 55px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
 }
 
 .hero h1 {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
   font-size: clamp(52px, 6.25vw, 90px);
 }
 
 .hero-intro {
   max-width: 410px;
-  margin-bottom: 29px;
+  margin-bottom: 24px;
   color: rgba(255, 255, 255, 0.69);
   font-size: 13px;
   line-height: 1.9;
@@ -43,7 +47,7 @@
 }
 
 .hero-note {
-  margin: 42px 0 0;
+  margin: 24px 0 0;
   color: rgba(255, 255, 255, 0.4);
   font-size: 9px;
   letter-spacing: 0.1em;
@@ -52,16 +56,47 @@
 
 .hero-art {
   position: relative;
-  min-height: 480px;
+  align-self: center;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: 560px;
   margin: 6px 0 0 5%;
   overflow: hidden;
-  background-image: linear-gradient(180deg, rgba(18, 18, 16, 0.02), rgba(18, 18, 16, 0.44)), url("/assets/images/WhatsApp Image 2026-11-11 at 10.19.58 AM.jpeg");
-  background-size: cover;
-  background-position: center;
+  background-color: var(--ink);
+}
+
+.hero-art-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+html.js .hero-art-image {
+  opacity: 0;
+}
+
+html.js .hero-art-image.is-loaded {
+  opacity: 1;
+}
+
+.hero-art-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 18, 16, 0.02), rgba(18, 18, 16, 0.44));
+  pointer-events: none;
 }
 
 .hero-art::before {
   position: absolute;
+  z-index: 2;
   content: "";
   border: 1px solid rgba(201, 162, 39, 0.34);
   border-radius: 50%;
@@ -69,42 +104,45 @@
 
 .hero-art::after {
   position: absolute;
+  z-index: 2;
   content: "";
   border: 1px solid rgba(201, 162, 39, 0.34);
   border-radius: 50%;
 }
 
 .hero-art::before {
-  width: 395px;
-  height: 395px;
-  top: 48px;
+  width: 46%;
+  aspect-ratio: 1;
+  top: 50%;
   left: 49%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .hero-art::after {
-  width: 280px;
-  height: 280px;
-  top: 104px;
+  width: 32%;
+  aspect-ratio: 1;
+  top: 50%;
   left: 49%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   border-color: rgba(248, 246, 241, 0.29);
 }
 
 .hero-art-ring {
   position: absolute;
-  width: 150px;
-  height: 150px;
-  top: 169px;
+  z-index: 2;
+  width: 18%;
+  aspect-ratio: 1;
+  top: 50%;
   left: 49%;
   border: 1px solid rgba(201, 162, 39, 0.75);
   border-radius: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   box-shadow: 0 0 70px rgba(201, 162, 39, 0.12);
 }
 
 .hero-art-caption {
   position: absolute;
+  z-index: 2;
   right: 24px;
   bottom: 20px;
   left: 24px;
@@ -528,8 +566,9 @@
 
 @media (max-width: 800px) {
   .hero {
-    min-height: 580px;
-    grid-template-columns: 1fr 0.72fr;
+    height: auto;
+    min-height: clamp(440px, 75vh, 580px);
+    grid-template-columns: 1fr 0.78fr;
     padding: 40px 6vw;
   }
 
@@ -538,26 +577,10 @@
   }
 
   .hero-art {
-    min-height: 385px;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 4 / 3;
     margin-left: 0;
-  }
-
-  .hero-art::before {
-    width: 300px;
-    height: 300px;
-    top: 42px;
-  }
-
-  .hero-art::after {
-    width: 210px;
-    height: 210px;
-    top: 87px;
-  }
-
-  .hero-art-ring {
-    width: 110px;
-    height: 110px;
-    top: 137px;
   }
 
   .hero-art-mark {
@@ -598,6 +621,7 @@
   .category-grid { grid-template-columns: repeat(2, 1fr); }
   .why-us-grid { grid-template-columns: 1fr; }
   .hero {
+    height: auto;
     min-height: auto;
     padding: 57px 6vw 44px;
     display: block;
@@ -626,26 +650,7 @@
   }
 
   .hero-art {
-    min-height: 240px;
     margin: 31px 0 4px;
-  }
-
-  .hero-art::before {
-    width: 210px;
-    height: 210px;
-    top: 13px;
-  }
-
-  .hero-art::after {
-    width: 155px;
-    height: 155px;
-    top: 40px;
-  }
-
-  .hero-art-ring {
-    width: 90px;
-    height: 90px;
-    top: 73px;
   }
 
   .hero-art-mark {

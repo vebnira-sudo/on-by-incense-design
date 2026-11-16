@@ -27,8 +27,12 @@
       type="image/svg+xml"
       sizes="any"
     />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
     <link rel="stylesheet" href="/css/base.css" />
-    <link rel="stylesheet" href="/css/index.css" />
+    <link rel="stylesheet" href="/css/index.css?v=20261116-taller-hero-full-image" />
+    <link rel="stylesheet" href="/css/responsive.css" />
     <script
       defer
       onload="this.dataset.loaded = 'true'"
@@ -141,6 +145,15 @@
           aria-label="Furniture from the ON BY INCENSE DESIGN collection"
           role="img"
         >
+          <img
+            class="hero-art-image"
+            id="hero-image"
+            alt=""
+            fetchpriority="high"
+            loading="eager"
+            decoding="async"
+          />
+          <div class="hero-art-shade" aria-hidden="true"></div>
           <div class="hero-art-ring"></div>
           <div class="hero-art-caption">
             <span>ON BY INCENSE DESIGN</span

@@ -32,6 +32,7 @@
 .admin-login-card > p:not(.eyebrow) { margin-bottom: 25px; color: #68665f; font-size: 14px; line-height: 1.7; }
 .admin-login-card form { display: grid; gap: 17px; }
 .admin-password-wrap { position: relative; display: block; margin-top: 7px; }
+.admin-login-card .admin-password-wrap { margin-bottom: 10px; }
 .admin-password-wrap .input { width: 100%; padding-right: 82px; }
 .admin-password-toggle { position: absolute; top: 50%; right: 6px; min-width: 60px; min-height: 44px; padding: 0 8px; transform: translateY(-50%); border: 0; background: transparent; color: var(--ink, #171714); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .admin-password-toggle:focus-visible { outline: 2px solid var(--gold, #ad914f); outline-offset: 2px; }
@@ -40,6 +41,7 @@
 .admin-recovery-code { padding: 12px; overflow-wrap: anywhere; border: 1px solid var(--line, #dedbd4); background: #f8f7f4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; letter-spacing: .04em; }
 .admin-setup-note { margin: 20px 0 0; color: #77746d; font-size: 11px; line-height: 1.7; }
 .admin-login-card .button { min-height: 52px; }
+.admin-login-card #login-button { padding-inline: 24px; color: var(--white, #fff); line-height: 1.4; }
 .admin-app { min-width: 0; max-width: 100%; padding-top: 34px; }
 .admin-topbar { align-items: flex-end; margin-bottom: 34px; }
 .admin-topbar > div { min-width: 0; max-width: 100%; }
