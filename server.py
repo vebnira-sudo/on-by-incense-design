@@ -79,7 +79,6 @@ _sessions: dict[str, float] = {}
 _login_attempts: dict[str, list[float]] = {}
 _recovery_attempts: dict[str, list[float]] = {}
 _enquiry_attempts: dict[str, list[float]] = {}
-_setup_code = secrets.token_urlsafe(24)
 _setup_code_expires_at = time.time() + 24 * 60 * 60
 
 
@@ -191,7 +190,7 @@ def initialize_admin_from_environment() -> None:
         password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
         master_password = os.getenv("INITIAL_MASTER_PASSWORD", "")
         if not password and not master_password:
-            if PRODUCTION_MODE:
+            if PRODUCTION_MODE and not (os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip() and not reset_requested):
                 raise RuntimeError("Set INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD for first production startup.")
             return
         if not password or not master_password:
@@ -847,40 +846,35 @@ app.include_router(business_router)
 @app.middleware("http")
 async def prevent_api_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/api/"):
+    path = request.url.path
+    if path.startswith("/api/") or path in {"/admin.html", "/admin-setup.html", "/js/admin.js", "/js/admin-setup.js", "/js/api.js"}:
         response.headers["Cache-Control"] = "no-store, private"
     return response
 
 
 @app.on_event("startup")
 def startup() -> None:
-    global _setup_code, _setup_code_expires_at
+    global _setup_code_expires_at
     if PRODUCTION_MODE:
         from database import check_database
 
         check_database()
     initialize_storage(bootstrap_admin=True)
     if not admin_data().get("initialized"):
-        setup_code_to_print = _setup_code
-        persisted_expiry = None
         if os.getenv("DATABASE_URL", "").strip():
             from database_store import ensure_admin_setup_challenge
 
-            challenge = ensure_admin_setup_challenge()
+            setup_code = os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip()
+            if not setup_code:
+                raise RuntimeError("Configure INITIAL_ADMIN_SETUP_CODE securely, or set both initial admin password environment variables.")
+            challenge = ensure_admin_setup_challenge(setup_code)
             if challenge["initialized"]:
                 return
-            setup_code_to_print = challenge["code"]
-            persisted_expiry = challenge["expires_at"]
-        if setup_code_to_print:
-            _setup_code = setup_code_to_print
-            if persisted_expiry is not None:
-                _setup_code_expires_at = persisted_expiry.timestamp()
-        print("\nON BY INCENSE DESIGN first-time admin setup")
-        print("Open /admin.html locally and create separate Admin and master recovery passwords. For non-local setup, use /admin-setup.html with this one-time code:")
-        if setup_code_to_print:
-            print(setup_code_to_print, "\n")
+            _setup_code_expires_at = challenge["expires_at"].timestamp()
         else:
-            print("A previously generated code is still valid for up to 24 hours. Use the code from the earlier startup log.\n")
+            _setup_code_expires_at = time.time() + 24 * 60 * 60
+        print("\nON BY INCENSE DESIGN first-time admin setup")
+        print("Admin setup is incomplete. Use /admin-setup.html with the configured setup code. The code is not written to logs.\n")
 
 
 @app.get("/api/health")
@@ -1099,7 +1093,7 @@ def admin_status(request: Request) -> dict[str, bool]:
 
 @app.post("/api/admin/setup")
 async def admin_setup(request: Request) -> dict[str, str]:
-    global _setup_code, _setup_code_expires_at
+    global _setup_code_expires_at
     require_same_origin(request)
     body = await request.json()
     current = admin_data()
@@ -1116,9 +1110,10 @@ async def admin_setup(request: Request) -> dict[str, str]:
     local_first_setup = not database_configured and not supplied_code and is_loopback_client and local_host
     if not database_configured and not local_first_setup:
         if time.time() >= _setup_code_expires_at:
-            raise HTTPException(403, "The setup code has expired. Restart the server to generate a new code.")
-        if not supplied_code or not hmac.compare_digest(supplied_code, _setup_code):
-            raise HTTPException(403, "The one-time setup code is incorrect. Use the still-valid code from the server startup log.")
+            raise HTTPException(403, "The setup code has expired. Update INITIAL_ADMIN_SETUP_CODE and restart the service.")
+        configured_code = os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip()
+        if not configured_code or not supplied_code or not hmac.compare_digest(supplied_code, configured_code):
+            raise HTTPException(403, "The one-time setup code is incorrect. Check INITIAL_ADMIN_SETUP_CODE in the service environment.")
     password = validate_password(body.get("password"))
     master_password = validate_password(body.get("master_password"))
     if hmac.compare_digest(password, master_password):
@@ -1137,12 +1132,11 @@ async def admin_setup(request: Request) -> dict[str, str]:
         except AdminSetupAlreadyCompleted as exc:
             raise HTTPException(409, "Admin setup has already been completed.") from exc
         except AdminSetupCodeExpired as exc:
-            raise HTTPException(403, "The setup code has expired. Restart the service to generate a new code.") from exc
+            raise HTTPException(403, "The setup code has expired. Update INITIAL_ADMIN_SETUP_CODE and restart the service.") from exc
         except AdminSetupCodeInvalid as exc:
-            raise HTTPException(403, "The one-time setup code is incorrect. Use the still-valid code from the startup log.") from exc
+            raise HTTPException(403, "The one-time setup code is incorrect. Check INITIAL_ADMIN_SETUP_CODE in the service environment.") from exc
     else:
         write_json("admin", {"initialized": True, "password_hash": password_digest, "master_password_hash": master_digest, "recovery_hash": recovery_digest, "updated_at": now_iso()})
-        _setup_code = ""
         _setup_code_expires_at = 0
     token = secrets.token_urlsafe(32)
     start_admin_session(token, time.time() + 12 * 60 * 60)

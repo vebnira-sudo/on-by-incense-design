@@ -105,35 +105,52 @@ class BusinessApiTests(unittest.TestCase):
     def test_database_setup_challenge_survives_restart_expires_and_is_consumed_once(self):
         factory = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
         now = datetime.now(timezone.utc)
+        setup_code = "persistent-test-setup-code-with-at-least-32-characters"
         with patch("database_store.get_session_factory", return_value=factory):
-            issued = database_store.ensure_admin_setup_challenge(now)
-            restarted = database_store.ensure_admin_setup_challenge(now + timedelta(minutes=2))
-            self.assertTrue(issued["code"])
-            self.assertIsNone(restarted["code"])
+            issued = database_store.ensure_admin_setup_challenge(setup_code, now)
+            restarted = database_store.ensure_admin_setup_challenge(setup_code, now + timedelta(minutes=2))
             self.assertEqual(issued["expires_at"], restarted["expires_at"])
             with Session(self.engine) as session:
                 saved_challenge = session.get(database_store.BusinessSetting, database_store.ADMIN_SETUP_CHALLENGE_KEY)
                 self.assertIsNotNone(saved_challenge)
-                self.assertNotIn(issued["code"], saved_challenge.value)
+                self.assertNotIn(setup_code, saved_challenge.value)
 
             with self.assertRaises(database_store.AdminSetupCodeExpired):
                 database_store.complete_admin_setup(
-                    issued["code"], "admin-hash", "master-hash", "recovery-hash",
+                    setup_code, "admin-hash", "master-hash", "recovery-hash",
                     now=issued["expires_at"] + timedelta(seconds=1),
                 )
             with self.assertRaises(database_store.AdminSetupCodeInvalid):
                 database_store.complete_admin_setup("wrong-code", "admin-hash", "master-hash", "recovery-hash", now=now)
 
             database_store.complete_admin_setup(
-                issued["code"], "admin-hash", "master-hash", "recovery-hash", now=now,
+                setup_code, "admin-hash", "master-hash", "recovery-hash", now=now,
             )
             self.assertTrue(database_store.admin_data()["initialized"])
             with Session(self.engine) as session:
                 self.assertIsNone(session.get(database_store.BusinessSetting, database_store.ADMIN_SETUP_CHALLENGE_KEY))
             with self.assertRaises(database_store.AdminSetupAlreadyCompleted):
                 database_store.complete_admin_setup(
-                    issued["code"], "admin-hash", "master-hash", "recovery-hash", now=now,
+                    setup_code, "admin-hash", "master-hash", "recovery-hash", now=now,
                 )
+
+    def test_database_setup_code_expiry_is_not_extended_by_restart(self):
+        factory = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
+        now = datetime.now(timezone.utc)
+        setup_code = "persistent-expiry-test-code-with-at-least-32-characters"
+        with patch("database_store.get_session_factory", return_value=factory):
+            original = database_store.ensure_admin_setup_challenge(setup_code, now)
+            later = original["expires_at"] + timedelta(minutes=1)
+            restarted = database_store.ensure_admin_setup_challenge(setup_code, later)
+            self.assertEqual(restarted["expires_at"], original["expires_at"])
+            with self.assertRaises(database_store.AdminSetupCodeExpired):
+                database_store.complete_admin_setup(
+                    setup_code, "admin-hash", "master-hash", "recovery-hash", now=later,
+                )
+            rotated = database_store.ensure_admin_setup_challenge(
+                "rotated-expiry-test-code-with-at-least-32-characters", later,
+            )
+            self.assertGreater(rotated["expires_at"], later)
 
     def tearDown(self):
         self.client_context.__exit__(None, None, None)

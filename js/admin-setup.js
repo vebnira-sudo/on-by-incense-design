@@ -42,7 +42,7 @@ form.addEventListener("submit", async (event) => {
     button.textContent = "Setup complete";
   } catch (failure) {
     if (failure.status === 403) {
-      error.textContent = failure.message || "Setup code rejected. Use the startup-log code while it is within its 24-hour validity period.";
+      error.textContent = failure.message || "Setup code rejected. Check the configured one-time setup code with your service administrator.";
     } else if (failure.status === 409) {
       error.textContent = "Admin setup has already been completed. Return to the admin login page.";
       form.hidden = true;

@@ -7,7 +7,6 @@ import hashlib
 import hmac
 import os
 import re
-import secrets
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -56,10 +55,14 @@ def _lock_admin_setup(session: Session) -> None:
         session.execute(text("SELECT pg_advisory_xact_lock(:lock_id)"), {"lock_id": ADMIN_SETUP_LOCK_ID})
 
 
-def ensure_admin_setup_challenge(now: datetime | None = None) -> dict[str, Any]:
-    """Return an existing valid setup challenge or create one shared in PostgreSQL."""
+def ensure_admin_setup_challenge(code: str, now: datetime | None = None) -> dict[str, Any]:
+    """Persist a hash of the configured setup code so every app process shares it."""
     from models import AdminUser
 
+    code = code.strip()
+    if len(code) < 32:
+        raise RuntimeError("INITIAL_ADMIN_SETUP_CODE must contain at least 32 characters.")
+    code_hash = hashlib.sha256(code.encode("utf-8")).hexdigest()
     current_time = now or datetime.now(timezone.utc)
     with session_scope() as session:
         _lock_admin_setup(session)
@@ -73,19 +76,20 @@ def ensure_admin_setup_challenge(now: datetime | None = None) -> dict[str, Any]:
                 expires_at = expires_at.replace(tzinfo=timezone.utc)
         except (TypeError, ValueError, json.JSONDecodeError):
             payload, expires_at = {}, current_time
-        if payload.get("code_hash") and expires_at > current_time:
-            return {"initialized": False, "code": None, "expires_at": expires_at}
-        code = secrets.token_urlsafe(32)
+        if hmac.compare_digest(str(payload.get("code_hash", "")), code_hash):
+            # A restart must not extend an expired setup window. Rotating the
+            # configured code explicitly starts a new 24-hour window.
+            return {"initialized": False, "expires_at": expires_at}
         expires_at = current_time + timedelta(seconds=ADMIN_SETUP_TTL_SECONDS)
         encoded = json.dumps({
-            "code_hash": hashlib.sha256(code.encode("utf-8")).hexdigest(),
+            "code_hash": code_hash,
             "expires_at": expires_at.isoformat(),
         }, separators=(",", ":"))
         if row is None:
             session.add(BusinessSetting(key=ADMIN_SETUP_CHALLENGE_KEY, value=encoded))
         else:
             row.value = encoded
-        return {"initialized": False, "code": code, "expires_at": expires_at}
+        return {"initialized": False, "expires_at": expires_at}
 
 
 def complete_admin_setup(code: str, password_hash: str, master_password_hash: str,
