@@ -40,6 +40,8 @@ class StoreBackendFlowTests(unittest.TestCase):
             "IMAGE_DIR": server.IMAGE_DIR,
             "PRODUCT_IMAGE_DIR": server.PRODUCT_IMAGE_DIR,
             "HOMEPAGE_IMAGE_DIR": server.HOMEPAGE_IMAGE_DIR,
+            "_setup_code": server._setup_code,
+            "_setup_code_expires_at": server._setup_code_expires_at,
         }
         self.uploaded = []
         server._enquiry_attempts.clear()
@@ -66,6 +68,51 @@ class StoreBackendFlowTests(unittest.TestCase):
         for name, value in self.originals.items():
             setattr(server, name, value)
         self.temp.cleanup()
+
+    def post_remote_setup(self, setup_code):
+        with TestClient(server.app, base_url="https://store.example", client=("192.0.2.10", 50002)) as client:
+            return client.post("/api/admin/setup", json={
+                "setup_code": setup_code,
+                "password": "Valid Admin Password 123!",
+                "master_password": "Valid Master Password 456!",
+            })
+
+    def test_remote_first_admin_setup_accepts_current_code_once(self):
+        server._setup_code = "case-sensitive-setup-token"
+        server._setup_code_expires_at = server.time.time() + 3600
+        response = self.post_remote_setup("  case-sensitive-setup-token  ")
+        self.assertEqual(response.status_code, 200, response.text)
+        saved = json.loads((self.data_dir / "admin.json").read_text(encoding="utf-8"))
+        self.assertNotIn("Valid Admin Password 123!", json.dumps(saved))
+        self.assertNotIn("Valid Master Password 456!", json.dumps(saved))
+        self.assertNotIn("case-sensitive-setup-token", json.dumps(saved))
+        self.assertTrue(saved["password_hash"].startswith("pbkdf2_sha256$"))
+        repeated = self.post_remote_setup("case-sensitive-setup-token")
+        self.assertEqual(repeated.status_code, 409)
+
+    def test_remote_admin_setup_rejects_invalid_code(self):
+        server._setup_code = "current-setup-token"
+        server._setup_code_expires_at = server.time.time() + 3600
+        response = self.post_remote_setup("incorrect-setup-token")
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("incorrect", response.json()["detail"].lower())
+        self.assertFalse(server.admin_data()["initialized"])
+
+    def test_remote_admin_setup_rejects_expired_code(self):
+        server._setup_code = "expired-setup-token"
+        server._setup_code_expires_at = 0
+        response = self.post_remote_setup("expired-setup-token")
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("expired", response.json()["detail"].lower())
+        self.assertFalse(server.admin_data()["initialized"])
+
+    def test_remote_admin_setup_reports_already_completed(self):
+        server._setup_code = "already-used-setup-token"
+        server._setup_code_expires_at = server.time.time() + 3600
+        self.set_up_admin()
+        response = self.post_remote_setup("already-used-setup-token")
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("already been completed", response.json()["detail"])
 
     def upload(self, kind="product", content=None, filename="chair.jpg"):
         fake_jpeg = content or (b"\xff\xd8\xff\xe0" + b"0" * 16)

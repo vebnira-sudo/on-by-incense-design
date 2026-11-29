@@ -6,13 +6,13 @@ import time
 import unittest
 import uuid
 from contextlib import contextmanager, redirect_stdout
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
 from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 
@@ -22,6 +22,7 @@ os.environ["DATABASE_URL"] = ""
 os.environ["LEGACY_JSON_MODE"] = "true"
 
 import server
+import database_store
 from database import DatabaseNotConfigured, database_error_message, database_url, get_db
 from sqlalchemy.exc import OperationalError
 from business_api import INDIA_TZ
@@ -100,6 +101,39 @@ class BusinessApiTests(unittest.TestCase):
         cursor = connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+
+    def test_database_setup_challenge_survives_restart_expires_and_is_consumed_once(self):
+        factory = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
+        now = datetime.now(timezone.utc)
+        with patch("database_store.get_session_factory", return_value=factory):
+            issued = database_store.ensure_admin_setup_challenge(now)
+            restarted = database_store.ensure_admin_setup_challenge(now + timedelta(minutes=2))
+            self.assertTrue(issued["code"])
+            self.assertIsNone(restarted["code"])
+            self.assertEqual(issued["expires_at"], restarted["expires_at"])
+            with Session(self.engine) as session:
+                saved_challenge = session.get(database_store.BusinessSetting, database_store.ADMIN_SETUP_CHALLENGE_KEY)
+                self.assertIsNotNone(saved_challenge)
+                self.assertNotIn(issued["code"], saved_challenge.value)
+
+            with self.assertRaises(database_store.AdminSetupCodeExpired):
+                database_store.complete_admin_setup(
+                    issued["code"], "admin-hash", "master-hash", "recovery-hash",
+                    now=issued["expires_at"] + timedelta(seconds=1),
+                )
+            with self.assertRaises(database_store.AdminSetupCodeInvalid):
+                database_store.complete_admin_setup("wrong-code", "admin-hash", "master-hash", "recovery-hash", now=now)
+
+            database_store.complete_admin_setup(
+                issued["code"], "admin-hash", "master-hash", "recovery-hash", now=now,
+            )
+            self.assertTrue(database_store.admin_data()["initialized"])
+            with Session(self.engine) as session:
+                self.assertIsNone(session.get(database_store.BusinessSetting, database_store.ADMIN_SETUP_CHALLENGE_KEY))
+            with self.assertRaises(database_store.AdminSetupAlreadyCompleted):
+                database_store.complete_admin_setup(
+                    issued["code"], "admin-hash", "master-hash", "recovery-hash", now=now,
+                )
 
     def tearDown(self):
         self.client_context.__exit__(None, None, None)

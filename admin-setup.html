@@ -15,9 +15,9 @@
       <div class="admin-brand"><a class="brand" href="/index.html"><img src="/assets/logos/ON_BY_INCENSE_DESIGN_Logo.svg" alt="" width="42" height="42" /><span class="brand-copy"><strong>ON BY <span>INCENSE DESIGN</span></strong><small>STORE ADMIN</small></span></a></div>
       <section class="admin-login-card">
         <h1>Set Up Admin Access</h1>
-        <p class="admin-inline-note">Enter the one-time setup code printed in the server window, then choose separate strong Admin and master recovery passwords. Setup can only be completed once.</p>
+        <p class="admin-inline-note">Enter the one-time setup code printed in the server startup log. It stays valid for 24 hours, including across service restarts. Then choose separate strong Admin and master recovery passwords. Setup can only be completed once.</p>
         <form id="setup-form">
-          <label class="field-label" for="setup-code">One-time setup code<input class="input" id="setup-code" autocomplete="off" required /></label>
+          <label class="field-label" for="setup-code">One-time setup code<input class="input" id="setup-code" name="setup_code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required /></label>
           <label class="field-label" for="setup-password">Admin password<input class="input" id="setup-password" type="password" autocomplete="new-password" minlength="12" required /><small>At least 12 characters with upper and lower case letters, a number, and a symbol.</small></label>
           <label class="field-label" for="setup-confirm">Confirm password<input class="input" id="setup-confirm" type="password" autocomplete="new-password" minlength="12" required /></label>
           <label class="field-label" for="setup-master-password">Master recovery password<input class="input" id="setup-master-password" type="password" autocomplete="new-password" minlength="12" required /><small>Use this separate password to reset your Admin password if you forget it.</small></label>

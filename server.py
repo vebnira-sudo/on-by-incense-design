@@ -80,6 +80,7 @@ _login_attempts: dict[str, list[float]] = {}
 _recovery_attempts: dict[str, list[float]] = {}
 _enquiry_attempts: dict[str, list[float]] = {}
 _setup_code = secrets.token_urlsafe(24)
+_setup_code_expires_at = time.time() + 24 * 60 * 60
 
 
 def now_iso() -> str:
@@ -553,7 +554,11 @@ def require_same_origin(request: Request) -> None:
     if origin:
         parsed = urlsplit(origin)
         host = request.headers.get("host", "")
-        if parsed.scheme not in ("http", "https") or parsed.netloc.lower() != host.lower():
+        configured_origin = configured_public_site_url() if os.getenv("PUBLIC_SITE_URL", "").strip() else ""
+        allowed_origins = {host.lower()}
+        if configured_origin:
+            allowed_origins.add(urlsplit(configured_origin).netloc.lower())
+        if parsed.scheme not in ("http", "https") or parsed.netloc.lower() not in allowed_origins:
             raise HTTPException(403, "This request could not be verified.")
 
 
@@ -849,15 +854,33 @@ async def prevent_api_caching(request: Request, call_next):
 
 @app.on_event("startup")
 def startup() -> None:
+    global _setup_code, _setup_code_expires_at
     if PRODUCTION_MODE:
         from database import check_database
 
         check_database()
     initialize_storage(bootstrap_admin=True)
     if not admin_data().get("initialized"):
+        setup_code_to_print = _setup_code
+        persisted_expiry = None
+        if os.getenv("DATABASE_URL", "").strip():
+            from database_store import ensure_admin_setup_challenge
+
+            challenge = ensure_admin_setup_challenge()
+            if challenge["initialized"]:
+                return
+            setup_code_to_print = challenge["code"]
+            persisted_expiry = challenge["expires_at"]
+        if setup_code_to_print:
+            _setup_code = setup_code_to_print
+            if persisted_expiry is not None:
+                _setup_code_expires_at = persisted_expiry.timestamp()
         print("\nON BY INCENSE DESIGN first-time admin setup")
         print("Open /admin.html locally and create separate Admin and master recovery passwords. For non-local setup, use /admin-setup.html with this one-time code:")
-        print(_setup_code, "\n")
+        if setup_code_to_print:
+            print(setup_code_to_print, "\n")
+        else:
+            print("A previously generated code is still valid for up to 24 hours. Use the code from the earlier startup log.\n")
 
 
 @app.get("/api/health")
@@ -1076,27 +1099,51 @@ def admin_status(request: Request) -> dict[str, bool]:
 
 @app.post("/api/admin/setup")
 async def admin_setup(request: Request) -> dict[str, str]:
+    global _setup_code, _setup_code_expires_at
     require_same_origin(request)
     body = await request.json()
     current = admin_data()
     if current.get("initialized"):
         raise HTTPException(409, "Admin setup has already been completed.")
-    supplied_code = str(body.get("setup_code", ""))
+    supplied_code = str(body.get("setup_code", "")).strip()
     client_ip = client_address(request)
     try:
         is_loopback_client = ipaddress.ip_address(client_ip.strip("[]")).is_loopback
     except ValueError:
         is_loopback_client = False
     local_host = request.url.hostname in ("localhost", "127.0.0.1", "::1")
-    local_first_setup = not supplied_code and is_loopback_client and local_host
-    if not local_first_setup and not hmac.compare_digest(supplied_code, _setup_code):
-        raise HTTPException(403, "The one-time setup code is incorrect. Start the setup from the local server window.")
+    database_configured = bool(os.getenv("DATABASE_URL", "").strip())
+    local_first_setup = not database_configured and not supplied_code and is_loopback_client and local_host
+    if not database_configured and not local_first_setup:
+        if time.time() >= _setup_code_expires_at:
+            raise HTTPException(403, "The setup code has expired. Restart the server to generate a new code.")
+        if not supplied_code or not hmac.compare_digest(supplied_code, _setup_code):
+            raise HTTPException(403, "The one-time setup code is incorrect. Use the still-valid code from the server startup log.")
     password = validate_password(body.get("password"))
     master_password = validate_password(body.get("master_password"))
     if hmac.compare_digest(password, master_password):
         raise HTTPException(400, "Choose a different password for Admin access and account recovery.")
     recovery = secrets.token_urlsafe(24)
-    write_json("admin", {"initialized": True, "password_hash": password_hash(password), "master_password_hash": password_hash(master_password), "recovery_hash": password_hash(recovery), "updated_at": now_iso()})
+    password_digest = password_hash(password)
+    master_digest = password_hash(master_password)
+    recovery_digest = password_hash(recovery)
+    if database_configured:
+        from database_store import (
+            AdminSetupAlreadyCompleted, AdminSetupCodeExpired,
+            AdminSetupCodeInvalid, complete_admin_setup,
+        )
+        try:
+            complete_admin_setup(supplied_code, password_digest, master_digest, recovery_digest)
+        except AdminSetupAlreadyCompleted as exc:
+            raise HTTPException(409, "Admin setup has already been completed.") from exc
+        except AdminSetupCodeExpired as exc:
+            raise HTTPException(403, "The setup code has expired. Restart the service to generate a new code.") from exc
+        except AdminSetupCodeInvalid as exc:
+            raise HTTPException(403, "The one-time setup code is incorrect. Use the still-valid code from the startup log.") from exc
+    else:
+        write_json("admin", {"initialized": True, "password_hash": password_digest, "master_password_hash": master_digest, "recovery_hash": recovery_digest, "updated_at": now_iso()})
+        _setup_code = ""
+        _setup_code_expires_at = 0
     token = secrets.token_urlsafe(32)
     start_admin_session(token, time.time() + 12 * 60 * 60)
     response = JSONResponse({"ok": True, "recovery_code": recovery, "message": "Admin password saved. Copy and store the recovery code now; it is shown only once."})

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 import os
 import re
+import secrets
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -31,6 +34,91 @@ from models import (
 
 
 PREFIXES = {"settings": "store_setting:", "discounts": "discount_setting:"}
+ADMIN_SETUP_CHALLENGE_KEY = "admin_setup:challenge"
+ADMIN_SETUP_LOCK_ID = 618274901
+ADMIN_SETUP_TTL_SECONDS = 24 * 60 * 60
+
+
+class AdminSetupCodeInvalid(Exception):
+    pass
+
+
+class AdminSetupCodeExpired(Exception):
+    pass
+
+
+class AdminSetupAlreadyCompleted(Exception):
+    pass
+
+
+def _lock_admin_setup(session: Session) -> None:
+    if session.get_bind().dialect.name == "postgresql":
+        session.execute(text("SELECT pg_advisory_xact_lock(:lock_id)"), {"lock_id": ADMIN_SETUP_LOCK_ID})
+
+
+def ensure_admin_setup_challenge(now: datetime | None = None) -> dict[str, Any]:
+    """Return an existing valid setup challenge or create one shared in PostgreSQL."""
+    from models import AdminUser
+
+    current_time = now or datetime.now(timezone.utc)
+    with session_scope() as session:
+        _lock_admin_setup(session)
+        if session.scalar(select(AdminUser.id).where(AdminUser.active.is_(True)).limit(1)):
+            return {"initialized": True, "code": None, "expires_at": None}
+        row = session.get(BusinessSetting, ADMIN_SETUP_CHALLENGE_KEY)
+        try:
+            payload = json.loads(row.value) if row else {}
+            expires_at = datetime.fromisoformat(payload.get("expires_at", ""))
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            payload, expires_at = {}, current_time
+        if payload.get("code_hash") and expires_at > current_time:
+            return {"initialized": False, "code": None, "expires_at": expires_at}
+        code = secrets.token_urlsafe(32)
+        expires_at = current_time + timedelta(seconds=ADMIN_SETUP_TTL_SECONDS)
+        encoded = json.dumps({
+            "code_hash": hashlib.sha256(code.encode("utf-8")).hexdigest(),
+            "expires_at": expires_at.isoformat(),
+        }, separators=(",", ":"))
+        if row is None:
+            session.add(BusinessSetting(key=ADMIN_SETUP_CHALLENGE_KEY, value=encoded))
+        else:
+            row.value = encoded
+        return {"initialized": False, "code": code, "expires_at": expires_at}
+
+
+def complete_admin_setup(code: str, password_hash: str, master_password_hash: str,
+                         recovery_hash: str, now: datetime | None = None) -> None:
+    """Validate and consume the shared one-time code while creating the admin atomically."""
+    from models import AdminUser
+
+    current_time = now or datetime.now(timezone.utc)
+    supplied_hash = hashlib.sha256(code.strip().encode("utf-8")).hexdigest()
+    with session_scope() as session:
+        _lock_admin_setup(session)
+        if session.scalar(select(AdminUser.id).where(AdminUser.active.is_(True)).limit(1)):
+            raise AdminSetupAlreadyCompleted
+        row = session.get(BusinessSetting, ADMIN_SETUP_CHALLENGE_KEY)
+        if row is None:
+            raise AdminSetupCodeExpired
+        try:
+            payload = json.loads(row.value)
+            expires_at = datetime.fromisoformat(payload.get("expires_at", ""))
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            expected_hash = str(payload.get("code_hash", ""))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            raise AdminSetupCodeExpired
+        if expires_at <= current_time:
+            raise AdminSetupCodeExpired
+        if not expected_hash or not hmac.compare_digest(supplied_hash, expected_hash):
+            raise AdminSetupCodeInvalid
+        session.add(AdminUser(
+            username="owner", password_hash=password_hash,
+            recovery_hash=recovery_hash, master_password_hash=master_password_hash,
+        ))
+        session.delete(row)
 
 
 def configured() -> bool:
@@ -300,6 +388,9 @@ def write_admin_data(data: dict[str, Any]) -> None:
         row.recovery_hash = str(data.get("recovery_hash", row.recovery_hash))
         row.master_password_hash = str(data.get("master_password_hash", row.master_password_hash))
         row.environment_reset_applied = bool(data.get("environment_reset_applied", row.environment_reset_applied))
+        challenge = session.get(BusinessSetting, ADMIN_SETUP_CHALLENGE_KEY)
+        if challenge is not None:
+            session.delete(challenge)
 
 
 def create_session(token_hash: str, user_id: Any, expires_at: datetime) -> None:
