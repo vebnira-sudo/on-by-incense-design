@@ -20,6 +20,10 @@ from fastapi.testclient import TestClient
 # when the developer has a local PostgreSQL DATABASE_URL in .env.
 os.environ["DATABASE_URL"] = ""
 os.environ["LEGACY_JSON_MODE"] = "true"
+os.environ["INITIAL_ADMIN_PASSWORD"] = ""
+os.environ["INITIAL_MASTER_PASSWORD"] = ""
+os.environ["INITIAL_ADMIN_SETUP_CODE"] = ""
+os.environ["RESET_ADMIN_FROM_ENV"] = "false"
 
 import server
 import database_store
@@ -198,8 +202,21 @@ class BusinessApiTests(unittest.TestCase):
 
             self.assertEqual(self.client.post("/api/admin/login", json={"password": old_password}).status_code, 401)
             self.assertEqual(self.client.post("/api/admin/login", json={"password": "bad password"}).status_code, 401)
-            self.assertEqual(self.client.post("/api/admin/login", json={"password": recovered_password}).status_code, 200)
+            valid_login = self.client.post("/api/admin/login", json={"password": recovered_password})
+            self.assertEqual(valid_login.status_code, 200)
             self.assertEqual(self.client.post("/api/admin/login", json={"password": changed_env_password}).status_code, 401)
+
+            # Database-backed sessions survive loss of process-local session state.
+            persisted_cookie = valid_login.cookies.get(server.COOKIE_NAME)
+            self.assertTrue(persisted_cookie)
+            server._sessions.clear()
+            with TestClient(server.app, base_url="http://127.0.0.1") as restarted_client:
+                restarted_client.cookies.set(server.COOKIE_NAME, persisted_cookie)
+                status = restarted_client.get("/api/admin/status")
+                self.assertEqual(status.status_code, 200, status.text)
+                self.assertTrue(status.json()["initialized"])
+                self.assertTrue(status.json()["authenticated"])
+                self.assertEqual(restarted_client.get("/api/admin/products").status_code, 200)
 
             with Session(self.engine) as session:
                 after = {

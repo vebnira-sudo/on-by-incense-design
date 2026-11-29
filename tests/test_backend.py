@@ -13,6 +13,10 @@ from fastapi.testclient import TestClient
 # developer has a PostgreSQL URL in .env.
 os.environ["DATABASE_URL"] = ""
 os.environ["LEGACY_JSON_MODE"] = "true"
+os.environ["INITIAL_ADMIN_PASSWORD"] = ""
+os.environ["INITIAL_MASTER_PASSWORD"] = ""
+os.environ["INITIAL_ADMIN_SETUP_CODE"] = ""
+os.environ["RESET_ADMIN_FROM_ENV"] = "false"
 
 import server
 

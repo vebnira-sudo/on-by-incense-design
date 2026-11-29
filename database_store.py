@@ -409,7 +409,12 @@ def valid_session(token_hash: str) -> bool:
 
     with session_scope() as session:
         row = session.get(AdminSession, token_hash)
-        if row is None or row.expires_at <= datetime.now(timezone.utc):
+        if row is None:
+            return False
+        expires_at = row.expires_at
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at <= datetime.now(timezone.utc):
             return False
         user = session.get(AdminUser, row.admin_user_id)
         return bool(user and user.active)
