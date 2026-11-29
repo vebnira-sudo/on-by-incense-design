@@ -1,4 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Add absolute storefront URLs after the production domain is confirmed. -->
-</urlset>
+<!-- FastAPI generates this sitemap using the configured PUBLIC_SITE_URL. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />

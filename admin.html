@@ -174,49 +174,56 @@
       </section>
 
       <section class="admin-app hidden" id="admin-app-view">
+        <div class="admin-workspace">
+          <aside class="admin-sidebar" id="admin-sidebar" aria-label="Business workspace">
+            <nav class="admin-side-nav" aria-label="Admin sections">
+              <section class="admin-nav-group">
+                <h2>Business Overview</h2>
+                <button class="admin-nav-link" type="button" data-panel-link="overview"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></button>
+              </section>
+              <section class="admin-nav-group">
+                <h2>Products &amp; Catalog</h2>
+                <button class="admin-nav-link" type="button" data-panel-link="products"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v9H3zM5 11V7h14v4M7 7V5h10v2M7 20v2m10-2v2"/></svg><span>All products</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="categories"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Categories</span></button>
+              </section>
+              <section class="admin-nav-group">
+                <h2>Sales &amp; Quotations</h2>
+                <button class="admin-nav-link" type="button" data-panel-link="quotations"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h5M9 12h7M9 16h7"/></svg><span>All quotations</span></button>
+              </section>
+              <section class="admin-nav-group">
+                <h2>Customers</h2>
+                <button class="admin-nav-link" type="button" data-panel-link="customers"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20zM17 5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20"/></svg><span>All customers</span></button>
+              </section>
+              <section class="admin-nav-group">
+                <h2>Enquiries &amp; Leads</h2>
+                <button class="admin-nav-link" type="button" data-panel-link="leads"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 9h10M7 13h7"/></svg><span>Website enquiries &amp; leads</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="followups"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Follow-ups</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="orders"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/></svg><span>Online orders</span></button>
+              </section>
+              <section class="admin-nav-group">
+                <h2>Business Settings</h2>
+                <button class="admin-nav-link" type="button" data-panel-link="settings"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Business &amp; contact details</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="tax-settings"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 16 8-8M8 8h.01M16 16h.01"/></svg><span>GST / tax settings</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="quotation-settings"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h5M9 12h7M9 16h7"/></svg><span>Quotation settings</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="homepage"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Homepage</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="discounts"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5h7l11 11-5 5z"/><circle cx="7.5" cy="8.5" r="1"/></svg><span>Offers</span></button>
+                <button class="admin-nav-link" type="button" data-panel-link="password"><svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Account access</span></button>
+              </section>
+            </nav>
+          </aside>
+          <div class="admin-main">
         <header class="admin-topbar">
-          <div>
-            <p class="eyebrow">STORE MANAGER</p>
-            <h1>Welcome to your furniture store</h1>
-            <p id="admin-welcome" class="admin-welcome">
-              Manage your products, prices, offers, and website here.
-            </p>
+          <div class="admin-page-heading">
+            <p class="eyebrow" id="admin-page-kicker">BUSINESS OVERVIEW</p>
+            <h1 id="admin-page-title">Dashboard</h1>
+            <p class="admin-page-subtitle" id="admin-page-subtitle">A clear view of today’s work and recent customer activity.</p>
           </div>
           <div class="admin-header-actions">
-            <a
-              class="button button-outline-dark"
-              href="/"
-              target="_blank"
-              rel="noopener"
-              >View Website</a
-            ><button
-              class="button button-outline-dark"
-              id="admin-logout"
-              type="button"
-            >
-              Log out
-            </button>
+            <button class="button button-outline-dark admin-menu-toggle" id="admin-menu-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false">Menu</button>
+            <a class="button button-outline-dark" href="/" target="_blank" rel="noopener">View website</a>
+            <button class="button button-outline-dark" id="admin-logout" type="button">Log out</button>
           </div>
         </header>
-        <nav class="admin-tabs" aria-label="Store management">
-          <button class="admin-tab active" type="button" data-view="overview">
-            Home</button
-          ><button class="admin-tab" type="button" data-view="products">
-            Furniture</button
-          ><button class="admin-tab" type="button" data-view="orders">
-            Orders</button
-          ><button class="admin-tab" type="button" data-view="enquiries">
-            Messages</button
-          ><button class="admin-tab" type="button" data-view="homepage">
-            Homepage</button
-          ><button class="admin-tab" type="button" data-view="discounts">
-            Offers</button
-          ><button class="admin-tab" type="button" data-view="settings">
-            Store Details</button
-          ><button class="admin-tab" type="button" data-view="password">
-            Change Password
-          </button>
-        </nav>
         <p
           class="admin-toast"
           id="admin-toast"
@@ -227,69 +234,108 @@
         <section class="admin-panel" id="panel-overview" data-panel="overview">
           <div class="admin-overview-intro">
             <p class="eyebrow">STORE OVERVIEW</p>
-            <h2>What would you like to do?</h2>
-            <p>
-              Your changes are saved to the store and appear on the website
-              after you save.
-            </p>
-            <a
-              class="button button-outline-dark"
-              href="/"
-              target="_blank"
-              rel="noopener"
-              >View your website</a
-            >
+            <h2>Your business at a glance</h2>
+            <p>See what needs attention, then choose a common task.</p>
           </div>
+          <div class="admin-business-summary" id="business-summary" aria-live="polite"><p class="loading-state">Loading business overview…</p></div>
           <div class="admin-quick-actions">
             <button class="admin-quick-card" type="button" data-quick="add">
-              <span>01</span><strong>Add New Furniture</strong
-              ><small>Add a product photo, price, and availability.</small>
+              <span>PRODUCTS</span><strong>Add a product</strong><small>Add photos, price, and availability.</small>
             </button>
-            <button
-              class="admin-quick-card"
-              type="button"
-              data-quick="products"
-            >
-              <span>02</span><strong>Manage Products</strong
-              ><small>Update prices, photos, or remove a listing.</small>
+            <button class="admin-quick-card" type="button" data-quick="create-quotation">
+              <span>QUOTATIONS</span><strong>Create a quotation</strong><small>Choose a customer and furniture.</small>
             </button>
-            <button
-              class="admin-quick-card"
-              type="button"
-              data-quick="discounts"
-            >
-              <span>03</span><strong>Manage Offers</strong
-              ><small
-                >Set the savings customers get when buying together.</small
-              >
+            <button class="admin-quick-card" type="button" data-quick="customers">
+              <span>CUSTOMERS</span><strong>Add a customer</strong><small>Save contact details and keep a history.</small>
             </button>
-            <button
-              class="admin-quick-card"
-              type="button"
-              data-quick="homepage"
-            >
-              <span>04</span><strong>Edit homepage</strong
-              ><small>Update the welcome message and main photo.</small>
-            </button>
-            <button
-              class="admin-quick-card"
-              type="button"
-              data-quick="settings"
-            >
-              <span>05</span><strong>Store details</strong
-              ><small
-                >Change WhatsApp number, address, and opening hours.</small
-              >
-            </button>
-            <button
-              class="admin-quick-card"
-              type="button"
-              data-quick="password"
-            >
-              <span>06</span><strong>Account access</strong
-              ><small>Change your Admin password.</small>
+            <button class="admin-quick-card" type="button" data-quick="leads">
+              <span>ENQUIRIES</span><strong>View enquiries</strong><small>Review new questions and next steps.</small>
             </button>
           </div>
+          <div class="admin-dashboard-lists">
+            <section class="admin-dashboard-card"><div class="admin-section-title"><div><p class="eyebrow">LATEST</p><h3>Recent activity</h3></div></div><div class="admin-inbox-list" id="dashboard-activity" aria-live="polite"></div></section>
+            <section class="admin-dashboard-card"><div class="admin-section-title"><div><p class="eyebrow">CUSTOMER PRICING</p><h3>Recent quotations</h3></div><button class="text-button" type="button" data-panel-link="quotations">View all</button></div><div class="admin-inbox-list" id="dashboard-quotations" aria-live="polite"></div></section>
+            <section class="admin-dashboard-card"><div class="admin-section-title"><div><p class="eyebrow">SALES</p><h3>Recent orders</h3></div><button class="text-button" type="button" data-panel-link="orders">View all</button></div><div class="admin-inbox-list" id="dashboard-orders" aria-live="polite"></div></section>
+            <section class="admin-dashboard-card"><div class="admin-section-title"><div><p class="eyebrow">TODAY</p><h3>Follow-ups due today</h3></div><button class="text-button" type="button" data-panel-link="followups">View all</button></div><div class="admin-inbox-list" id="dashboard-followups" aria-live="polite"></div></section>
+            <section class="admin-dashboard-card"><div class="admin-section-title"><div><p class="eyebrow">CUSTOMER RECORDS</p><h3>Recent customers</h3></div><button class="text-button" type="button" data-panel-link="customers">View all</button></div><div class="admin-inbox-list" id="dashboard-customers" aria-live="polite"></div></section>
+          </div>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-orders" data-panel="orders">
+          <div class="admin-section-title"><div><p class="eyebrow">CUSTOMER CHECKOUT</p><h2>Online orders</h2></div><button class="button button-outline-dark" id="orders-refresh" type="button">Refresh</button></div>
+          <label class="field-label" for="orders-filter">Show orders<select class="input" id="orders-filter"><option value="">All orders</option><option>Pending showroom confirmation</option><option>Confirmed</option><option>Processing</option><option>Delivered</option><option>Cancelled</option></select></label>
+          <p class="form-error" id="orders-error" role="alert"></p><div class="admin-inbox-list" id="admin-orders-list"></div>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-categories" data-panel="categories">
+          <div class="admin-section-title"><div><p class="eyebrow">PRODUCT CATALOGUE</p><h2>Categories</h2></div></div>
+          <form class="admin-editor admin-editor-visible" id="category-form">
+            <div class="admin-form-grid"><label class="field-label" for="category-name">Category name<input class="input" id="category-name" maxlength="100" required /></label><label class="field-label" for="category-description">Description (optional)<input class="input" id="category-description" maxlength="1000" /></label></div>
+            <p class="form-error" id="category-error" role="alert"></p><div class="admin-form-actions"><button class="button button-dark" type="submit">Add category</button></div>
+          </form>
+          <div class="admin-inbox-list" id="admin-categories-list"></div>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-customers" data-panel="customers">
+          <div class="admin-section-title"><div><p class="eyebrow">CUSTOMER RECORDS</p><h2>Customers</h2></div><button class="button button-dark" id="customer-add-toggle" type="button" aria-expanded="false">+ Add Customer</button></div>
+          <form class="admin-editor hidden" id="customer-form">
+            <h3>Add a customer</h3><div class="admin-form-grid"><label class="field-label" for="customer-name">Full name<input class="input" id="customer-name" maxlength="120" required /></label><label class="field-label" for="customer-phone">Phone number<input class="input" id="customer-phone" type="tel" maxlength="40" required /></label><label class="field-label" for="customer-email">Email (optional)<input class="input" id="customer-email" type="email" maxlength="254" /></label><label class="field-label" for="customer-city">City<input class="input" id="customer-city" maxlength="120" /></label><label class="field-label full-field" for="customer-address">Address<input class="input" id="customer-address" maxlength="500" /></label><label class="field-label full-field" for="customer-notes">Notes<textarea class="input" id="customer-notes" rows="2" maxlength="3000"></textarea></label></div>
+            <p class="form-error" id="customer-error" role="alert"></p><div class="admin-form-actions"><button class="button button-dark" type="submit">Save customer</button><button class="button button-outline-dark" id="customer-cancel" type="button">Cancel</button></div>
+          </form>
+          <div class="admin-list-controls"><label class="field-label" for="customers-search">Search by name, phone, or email<input class="input" id="customers-search" type="search" /></label><label class="field-label" for="customers-show-archived"><span><input id="customers-show-archived" type="checkbox" /> Show archived</span></label></div><div class="admin-inbox-list" id="admin-customers-list"></div><div class="admin-inbox-list" id="customer-detail"></div>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-quotations" data-panel="quotations">
+          <div class="admin-section-title"><div><p class="eyebrow">CUSTOMER PRICING</p><h2>Quotations</h2></div><button class="button button-dark" id="new-quotation" type="button">Create quotation</button></div>
+          <form class="admin-editor admin-editor-visible hidden" id="quotation-form">
+            <h3>New quotation</h3><div class="admin-form-grid"><label class="field-label" for="quote-customer">Customer<select class="input" id="quote-customer" required><option value="">Choose a customer</option></select></label><label class="field-label" for="quote-valid-until">Valid until<input class="input" id="quote-valid-until" type="date" /></label></div>
+            <div class="admin-section-title"><h3>Furniture</h3><button class="button button-outline-dark" id="quote-add-line" type="button">Add product</button></div><div id="quote-items" class="admin-quote-items"></div>
+            <div class="admin-form-grid"><label class="field-label" for="quote-discount">Additional discount (<span id="quote-discount-currency">INR</span>)<input class="input" id="quote-discount" type="number" min="0" step="0.01" value="0" /></label><label class="field-label" for="quote-tax-rate">Tax rate (%)<input class="input" id="quote-tax-rate" type="number" min="0" max="100" step="0.01" value="0" /></label><label class="field-label" for="quote-tax-mode">Tax display<select class="input" id="quote-tax-mode"><option value="exclusive">Add tax to the amount</option><option value="inclusive">Tax is included in the amount</option></select></label><label class="field-label" for="quote-notes">Notes<textarea class="input" id="quote-notes" rows="2" maxlength="3000"></textarea></label></div>
+            <p class="admin-inline-note">Totals are recalculated and checked by the server. Confirm the tax rate and treatment with the business before using them.</p><div class="admin-quote-total" id="quote-live-total">Add furniture to see the total.</div><p class="form-error" id="quotation-error" role="alert"></p><div class="admin-form-actions"><button class="button button-dark" id="save-quotation" type="submit">Save draft</button><button class="button button-outline-dark" id="cancel-quotation" type="button">Cancel</button></div>
+          </form>
+          <div class="admin-list-controls admin-quote-filters">
+            <label class="field-label" for="quotations-search">Search number or customer<input class="input" id="quotations-search" type="search" placeholder="Quotation number, name, or phone" /></label>
+            <label class="field-label" for="quotations-status">Status<select class="input" id="quotations-status"><option value="">All statuses</option><option>Draft</option><option>Sent</option><option>Accepted</option><option>Rejected</option><option>Expired</option></select></label>
+            <label class="field-label" for="quotations-from">From date<input class="input" id="quotations-from" type="date" /></label>
+            <label class="field-label" for="quotations-to">To date<input class="input" id="quotations-to" type="date" /></label>
+            <label class="field-label" for="quotations-min-total">Minimum total<input class="input" id="quotations-min-total" type="number" min="0" step="0.01" /></label>
+            <label class="field-label" for="quotations-max-total">Maximum total<input class="input" id="quotations-max-total" type="number" min="0" step="0.01" /></label>
+            <button class="button button-outline-dark" id="quotations-clear" type="button">Clear filters</button>
+          </div>
+          <p class="admin-inline-note" id="quotations-count" aria-live="polite"></p>
+          <div class="admin-inbox-list" id="admin-quotations-list"></div>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-leads" data-panel="leads">
+          <div class="admin-section-title"><div><p class="eyebrow">CUSTOMER ENQUIRIES</p><h2>Leads</h2></div><button class="button button-outline-dark" id="leads-refresh" type="button">Refresh</button></div>
+          <form class="admin-editor admin-editor-visible" id="lead-form"><h3>Add an enquiry</h3><div class="admin-form-grid"><label class="field-label" for="lead-name">Name<input class="input" id="lead-name" maxlength="120" required /></label><label class="field-label" for="lead-phone">Phone<input class="input" id="lead-phone" type="tel" maxlength="40" required /></label><label class="field-label" for="lead-source-input">Source<select class="input" id="lead-source-input"><option>Phone</option><option>Facebook</option><option>Instagram</option><option>Advertisement</option><option>Showroom</option><option>Other</option></select></label><label class="field-label" for="lead-assigned">Assigned staff<input class="input" id="lead-assigned" maxlength="80" /></label><label class="field-label full-field" for="lead-message">Enquiry<textarea class="input" id="lead-message" rows="2" maxlength="3000"></textarea></label><label class="field-label full-field" for="lead-notes">Notes<textarea class="input" id="lead-notes" rows="2" maxlength="3000"></textarea></label></div><p class="form-error" id="lead-form-error" role="alert"></p><div class="admin-form-actions"><button class="button button-dark" type="submit">Save enquiry</button></div></form>
+          <div class="admin-list-controls"><label class="field-label" for="leads-search">Search by name or phone<input class="input" id="leads-search" type="search" /></label><label class="field-label" for="leads-status">Status<select class="input" id="leads-status"><option value="">All statuses</option><option>New</option><option>Contacted</option><option>Interested</option><option>Quotation Sent</option><option>Converted</option><option>Lost</option></select></label><label class="field-label" for="leads-source">Source<select class="input" id="leads-source"><option value="">All sources</option><option>Website</option><option>Facebook</option><option>Instagram</option><option>Advertisement</option><option>Phone</option><option>Showroom</option><option>Other</option></select></label></div><div class="admin-inbox-list" id="admin-leads-list"></div>
+        </section>
+
+
+        <section class="admin-panel hidden" id="panel-followups" data-panel="followups">
+          <div class="admin-section-title"><div><p class="eyebrow">NEXT ACTIONS</p><h2>Follow-ups</h2></div><button class="button button-outline-dark" id="followups-refresh" type="button">Refresh</button></div>
+          <form class="admin-editor admin-editor-visible" id="followup-form"><h3>Schedule a follow-up</h3><div class="admin-form-grid"><label class="field-label" for="followup-customer">Customer<select class="input" id="followup-customer"><option value="">No customer selected</option></select></label><label class="field-label" for="followup-lead">Lead<select class="input" id="followup-lead"><option value="">No lead selected</option></select></label><label class="field-label" for="followup-due">Date and time<input class="input" id="followup-due" type="datetime-local" required /></label><label class="field-label" for="followup-notes">Notes<input class="input" id="followup-notes" maxlength="2000" /></label></div><p class="form-error" id="followup-error" role="alert"></p><div class="admin-form-actions"><button class="button button-dark" type="submit">Save follow-up</button></div></form>
+          <div class="admin-list-controls"><label class="field-label" for="followups-period">Show<select class="input" id="followups-period"><option value="open">All open</option><option value="today">Due today</option><option value="overdue">Overdue</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option></select></label></div><div class="admin-inbox-list" id="admin-followups-list"></div>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-tax-settings" data-panel="tax-settings">
+          <div class="admin-section-title"><div><p class="eyebrow">QUOTATION DEFAULTS</p><h2>Tax settings</h2></div></div>
+          <form class="admin-editor admin-editor-visible" id="tax-settings-form"><p class="admin-inline-note">Tax starts disabled. Confirm the rate and treatment with the business before enabling it. Enter the GSTIN only if the business is registered. Each quotation keeps its own tax snapshot.</p><div class="admin-checkboxes"><label><input type="checkbox" id="gst-enabled" /> Use the saved default for new quotations</label></div><div class="admin-form-grid"><label class="field-label" for="gst-rate">Default GST rate (%)<input class="input" id="gst-rate" type="number" min="0" max="100" step="0.01" value="0" /></label><label class="field-label" for="gst-mode">Tax treatment<select class="input" id="gst-mode"><option value="exclusive">Add tax to the amount</option><option value="inclusive">Tax is included in the amount</option></select></label><label class="field-label" for="gstin">GSTIN (if registered)<input class="input" id="gstin" maxlength="32" autocomplete="off" /><small>Leave blank if the business is not registered. It appears on printed quotations when entered.</small></label></div><p class="form-error" id="tax-settings-error" role="alert"></p><div class="admin-form-actions"><button class="button button-dark" type="submit">Save tax defaults</button></div></form>
+        </section>
+
+        <section class="admin-panel hidden" id="panel-quotation-settings" data-panel="quotation-settings">
+          <div class="admin-section-title"><div><p class="eyebrow">BUSINESS SETTINGS</p><h2>Quotation settings</h2></div></div>
+          <form class="admin-editor admin-editor-visible" id="quotation-settings-form">
+            <p class="admin-inline-note">Set the defaults shown on new quotations. Each saved quotation keeps its own prices and tax values.</p>
+            <div class="admin-form-grid">
+              <label class="field-label" for="quotation-currency">Currency code<input class="input" id="quotation-currency" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" value="INR" required /><small>Use a three-letter code, such as INR.</small></label>
+              <label class="field-label full-field" for="quotation-default-notes">Default notes<textarea class="input" id="quotation-default-notes" rows="3" maxlength="2000" placeholder="Optional notes added to new quotations"></textarea></label>
+              <label class="field-label full-field" for="quotation-footer">Quotation footer<textarea class="input" id="quotation-footer" rows="2" maxlength="500" placeholder="Optional closing text printed at the bottom"></textarea></label>
+            </div>
+            <p class="form-error" id="quotation-settings-error" role="alert"></p>
+            <div class="admin-form-actions"><button class="button button-dark" type="submit">Save quotation settings</button></div>
+          </form>
         </section>
 
         <section class="admin-panel" id="panel-products" data-panel="products">
@@ -304,17 +350,20 @@
           </div>
           <div class="admin-list-controls">
             <label class="field-label" for="admin-product-search"
-              >Search furniture by name<input
+              >Search by name, SKU, or category<input
                 class="input"
                 id="admin-product-search"
                 type="search"
-                placeholder="Type a furniture name" /></label
+                placeholder="For example: Oak chair or CH-104" /></label
+            ><label class="field-label" for="admin-product-category-filter"
+              >Category<select class="input" id="admin-product-category-filter"><option value="">All categories</option></select></label
             ><label class="field-label" for="admin-product-filter"
-              >Show<select class="input" id="admin-product-filter">
+              >Product status<select class="input" id="admin-product-filter">
                 <option value="all">All</option>
+                <option value="active">Active on website</option>
+                <option value="inactive">Inactive on website</option>
                 <option value="available">Available</option>
                 <option value="unavailable">Unavailable</option>
-                <option value="hidden">Hidden from shop</option>
                 <option value="sale">On Sale</option>
               </select></label
             >
@@ -323,6 +372,11 @@
           <p id="product-count" class="admin-inline-note"></p>
           <div id="admin-products-list" aria-live="polite">
             <p class="loading-state">Loading products…</p>
+          </div>
+          <div class="admin-pagination" id="product-pagination" aria-label="Product pages">
+            <button class="button button-outline-dark" id="products-previous" type="button">Previous</button>
+            <span id="products-page-label" aria-live="polite">Page 1</span>
+            <button class="button button-outline-dark" id="products-next" type="button">Next</button>
           </div>
           <form class="admin-editor hidden" id="product-form">
             <div class="admin-section-title">
@@ -408,6 +462,7 @@
                   <option value="Other Furniture">Other Furniture</option>
                 </select></label
               >
+              <label class="field-label" for="product-sku">SKU (optional)<input class="input" id="product-sku" maxlength="80" /></label>
               <label class="field-label" for="product-price"
                 >Price (₹)<input
                   class="input"
@@ -438,6 +493,8 @@
                   Remove Sale
                 </button></label
               >
+              <label class="field-label" for="product-cost-price">Cost price (optional)<input class="input" id="product-cost-price" type="number" min="0" step="0.01" inputmode="decimal" /><small>Only visible to signed-in staff.</small></label>
+              <label class="field-label" for="product-stock-quantity">Stock quantity (optional)<input class="input" id="product-stock-quantity" type="number" min="0" step="1" inputmode="numeric" /><small>Leave blank when stock is not tracked.</small></label>
               <label class="field-label full-field" for="product-description"
                 >Short description (optional)<textarea
                   class="input"
@@ -447,6 +504,8 @@
                   placeholder="Add a few helpful details for customers."
                 ></textarea>
               </label>
+              <label class="field-label" for="product-dimensions">Dimensions (optional)<input class="input" id="product-dimensions" maxlength="180" placeholder="For example: 180 × 90 × 75 cm" /></label>
+              <label class="field-label" for="product-materials">Materials (optional)<input class="input" id="product-materials" maxlength="500" placeholder="For example: Solid oak, linen upholstery" /></label>
             </div>
             <p
               class="admin-inline-note"
@@ -516,11 +575,11 @@
                 >
                 <label
                   ><input id="product-discount" type="checkbox" checked />
-                  Include in Buy More, Save More</label
+                  Include in automatic furniture discount</label
                 >
                 <label
                   ><input id="product-sale-stack" type="checkbox" /> Allow
-                  another discount with this sale</label
+                  automatic discount on this sale</label
                 >
               </div>
             </details>
@@ -548,85 +607,6 @@
               </button>
             </div>
           </form>
-        </section>
-
-        <section
-          class="admin-panel hidden"
-          id="panel-orders"
-          data-panel="orders"
-        >
-          <div class="admin-section-title">
-            <div>
-              <p class="eyebrow">CUSTOMER REQUESTS</p>
-              <h2>Orders</h2>
-            </div>
-            <button
-              class="button button-outline-dark"
-              id="orders-refresh"
-              type="button"
-            >
-              Refresh
-            </button>
-          </div>
-          <label class="field-label" for="orders-filter"
-            >Show orders<select class="input" id="orders-filter">
-              <option value="">All orders</option>
-              <option>Pending showroom confirmation</option>
-              <option>Confirmed</option>
-              <option>Processing</option>
-              <option>Delivered</option>
-              <option>Cancelled</option>
-            </select></label
-          >
-          <p class="form-error" id="orders-error" role="alert"></p>
-          <div class="admin-inbox-list" id="admin-orders-list">
-            <p class="loading-state">Loading orders…</p>
-          </div>
-        </section>
-
-        <section
-          class="admin-panel hidden"
-          id="panel-enquiries"
-          data-panel="enquiries"
-        >
-          <div class="admin-section-title">
-            <div>
-              <p class="eyebrow">CUSTOMER MESSAGES</p>
-              <h2>Enquiries</h2>
-            </div>
-            <button
-              class="button button-outline-dark"
-              id="enquiries-refresh"
-              type="button"
-            >
-              Refresh
-            </button>
-          </div>
-          <p class="admin-inline-note">
-            New messages appear first. Reply directly on WhatsApp or delete a
-            message.
-          </p>
-          <p class="admin-inline-note" id="enquiries-count"></p>
-          <p class="form-error" id="enquiries-error" role="alert"></p>
-          <div class="admin-inbox-list" id="admin-enquiries-list">
-            <p class="loading-state">Loading messages…</p>
-          </div>
-          <div class="admin-page-actions">
-            <button
-              class="button button-outline-dark"
-              id="enquiries-previous"
-              type="button"
-            >
-              Previous</button
-            ><span id="enquiries-page-label" class="admin-inline-note"></span
-            ><button
-              class="button button-outline-dark"
-              id="enquiries-next"
-              type="button"
-            >
-              Next
-            </button>
-          </div>
         </section>
 
         <section
@@ -663,7 +643,7 @@
               <label class="field-label" for="home-hero-image"
                 >Choose homepage banner photo<small
                   >JPG, PNG, or WebP · up to 15 MB.</small
-                ><input
+                ><small>Upload the photo, then save this page to publish it.</small><input
                   class="input"
                   id="home-hero-image"
                   type="file"
@@ -681,13 +661,6 @@
                   required
                 ></textarea>
               </label>
-              <label class="field-label" for="home-promo-heading-setting"
-                >Savings section heading<input
-                  class="input"
-                  id="home-promo-heading-setting"
-                  maxlength="100"
-                  required
-              /></label>
             </div>
             <div class="admin-checkboxes">
               <label
@@ -700,8 +673,8 @@
             </div>
             <p class="admin-inline-note">
               Choose featured furniture and Best Sellers in each furniture
-              item’s optional settings. Customers automatically receive
-              discounts on eligible items in their cart.
+              item's optional settings. Set the current automatic discount in
+              Offers; eligible products receive it in the cart.
             </p>
             <p class="form-error" id="homepage-error" role="alert"></p>
             <div class="admin-form-actions">
@@ -721,75 +694,16 @@
           id="panel-discounts"
           data-panel="discounts"
         >
-          <div class="admin-section-title">
-            <div>
-              <p class="eyebrow">CUSTOMER SAVINGS</p>
-              <h2>Buy More, Save More</h2>
-            </div>
-          </div>
           <form class="admin-editor admin-editor-visible" id="discount-form">
-            <p class="admin-inline-note">
-              Reward customers when they buy more furniture. For each step,
-              choose how many eligible items are in the order and the percentage
-              they save.
-            </p>
-            <div class="discount-tier-header">
-              <span>When customers buy</span><span>They save</span><span></span>
+            <div class="admin-form-grid discount-settings-grid">
+              <label class="field-label" for="max-discount-percent">Discount Percentage
+                <input class="input" id="max-discount-percent" type="number" min="0" max="100" step="0.01" required />
+              </label>
             </div>
-            <div id="discount-tiers"></div>
-            <button class="text-button" id="add-tier" type="button">
-              + Add a discount step
-            </button>
-            <details class="admin-advanced">
-              <summary>Advanced Settings</summary>
-              <div class="admin-form-grid discount-settings-grid">
-                <label class="field-label" for="max-discount"
-                  >Maximum discount (%)<small
-                    >Discounts cannot exceed 80%.</small
-                  ><input
-                    class="input"
-                    id="max-discount"
-                    type="number"
-                    min="0"
-                    max="80"
-                    required
-                /></label>
-                <label class="field-label" for="minimum-price"
-                  >Minimum eligible product price (INR)<input
-                    class="input"
-                    id="minimum-price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required
-                /></label>
-                <label class="field-label" for="maximum-savings"
-                  >Maximum savings per order (INR)<small
-                    >0 means no currency cap.</small
-                  ><input
-                    class="input"
-                    id="maximum-savings"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required
-                /></label>
-              </div>
-              <div class="admin-checkboxes">
-                <label
-                  ><input id="free-delivery" type="checkbox" /> Offer free
-                  delivery</label
-                >
-              </div>
-            </details>
-            <label class="discount-enabled"
-              ><input id="discounts-active" type="checkbox" /> Turn on Buy More,
-              Save More</label
-            >
             <p class="form-error" id="discount-error" role="alert"></p>
             <div class="admin-form-actions">
               <button class="button button-dark" type="submit">
-                Save discounts
+                Save Discount
               </button>
             </div>
           </form>
@@ -843,12 +757,6 @@
                   required
                 ></textarea>
               </label>
-              <label class="field-label full-field" for="setting-announcement"
-                >Short store announcement<input
-                  class="input"
-                  id="setting-announcement"
-                  maxlength="160"
-              /></label>
             </div>
             <p class="form-error" id="settings-error" role="alert"></p>
             <div class="admin-form-actions">
@@ -931,6 +839,8 @@
             Reset Admin password with recovery password
           </button>
         </section>
+          </div>
+        </div>
       </section>
     </main>
   </body>

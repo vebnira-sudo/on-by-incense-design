@@ -3,103 +3,116 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#171714" />
+    <meta name="theme-color" content="#25231F" />
     <title>ON BY INCENSE DESIGN | Furniture &amp; Interior Design Studio</title>
     <meta
       name="description"
-      content="Explore imported and Indian furniture for your home, office, or interior design project at ON BY INCENSE DESIGN in Kirti Nagar, New Delhi."
+      content="Explore imported and Indian furniture for your home or office. Visit ON BY INCENSE DESIGN in Kirti Nagar, New Delhi."
     />
     <meta property="og:title" content="ON BY INCENSE DESIGN" />
     <meta
       property="og:description"
-      content="Furniture that defines your space. Furniture and interior design in Kirti Nagar, New Delhi."
+      content="Discover furniture and interior design at our Kirti Nagar showroom in New Delhi."
     />
     <meta property="og:type" content="website" />
+
+    <link rel="icon" href="/assets/logos/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
     />
-    <link
-      rel="icon"
-      href="/assets/logos/favicon.svg"
-      type="image/svg+xml"
-      sizes="any"
-    />
+
     <script>
       document.documentElement.classList.add("js");
     </script>
     <link rel="stylesheet" href="/css/base.css" />
-    <link rel="stylesheet" href="/css/index.css?v=20261116-taller-hero-full-image" />
     <link rel="stylesheet" href="/css/responsive.css" />
+    <link rel="stylesheet" href="/css/index.css?v=20261124-homepage-layout" />
     <script
-      defer
-      onload="this.dataset.loaded = 'true'"
-      onerror="this.dataset.failed = 'true'"
+      type="module"
+      src="/js/main.js?v=20261124-homepage-layout"
     ></script>
-    <script type="module" src="/js/main.js"></script>
   </head>
+
   <body data-page="home">
+    <a class="home-skip" href="#main-content">Skip to furniture</a>
+
     <div id="site-header">
-      <div class="announcement-bar" id="announcement-bar">
-        Furniture for your home and workspace · Visit our Kirti Nagar showroom
-      </div>
       <header class="site-header">
         <div class="nav-shell">
           <a
             class="brand"
             href="/index.html"
             aria-label="ON BY INCENSE DESIGN homepage"
-            ><img
+          >
+            <img
               src="/assets/logos/ON_BY_INCENSE_DESIGN_Logo.svg"
               alt=""
               width="42"
               height="42"
-            /><span class="brand-copy"
-              ><strong class="brand-name"
+            />
+            <span class="brand-copy">
+              <strong class="brand-name"
                 >ON BY <span>INCENSE DESIGN</span></strong
-              ><small
+              >
+              <small
                 >Imported &amp; Indian Furniture | Interior Design Studio</small
-              ></span
-            ></a
-          >
+              >
+            </span>
+          </a>
+
           <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-            <a data-nav-page="home" href="/index.html">Home</a
-            ><a data-nav-page="shop" href="/shop.html">Shop Furniture</a
-            ><a data-nav-page="about" href="/about.html">About Us</a
-            ><a data-nav-page="contact" href="/contact.html">Contact</a
-            ><a data-nav-page="cart" href="/cart.html"
-              >Cart <span class="nav-cart-count" id="nav-cart-count">0</span></a
+            <a data-nav-page="home" href="/index.html" aria-current="page"
+              >Home</a
             >
+            <a data-nav-page="shop" href="/shop.html">Shop Furniture</a>
+            <a data-nav-page="about" href="/about.html">About Us</a>
+            <a data-nav-page="contact" href="/contact.html">Contact</a>
+            <a data-nav-page="cart" href="/cart.html">
+              Cart <span class="nav-cart-count" id="nav-cart-count">0</span>
+            </a>
           </nav>
+
           <div class="nav-actions">
-            <form class="nav-search" id="nav-search" role="search">
+            <form
+              class="nav-search"
+              id="nav-search"
+              role="search"
+              action="/shop.html"
+            >
               <label class="visually-hidden" for="nav-search-input"
                 >Search furniture</label
-              ><input
+              >
+              <input
                 id="nav-search-input"
+                name="q"
                 type="search"
                 placeholder="Find your piece"
-              /><button type="submit" aria-label="Search">
+              />
+              <button type="submit" aria-label="Search">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="10.8" cy="10.8" r="6.6"></circle>
                   <path d="m16 16 4.5 4.5"></path>
                 </svg>
               </button>
             </form>
+
             <button
               class="nav-icon"
               id="cart-open"
               type="button"
               aria-label="Open shopping bag"
             >
-              <span class="cart-count" id="cart-count">0</span
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <span class="cart-count" id="cart-count">0</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 8h14l1 13H4L5 8Z"></path>
                 <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
-              </svg></button
-            ><button
+              </svg>
+            </button>
+
+            <button
               class="menu-toggle"
               id="menu-toggle"
               type="button"
@@ -113,146 +126,130 @@
         </div>
       </header>
     </div>
-    <main>
-      <section class="hero">
+
+    <main id="main-content" class="home" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-heading">
         <div class="hero-copy">
-          <p class="eyebrow light-eyebrow">
-            ON BY INCENSE DESIGN <span class="eyebrow-rule"></span> NEW DELHI
-          </p>
-          <h1 id="hero-heading">Furniture That Defines Your Space</h1>
+          <p class="eyebrow">Furniture studio · New Delhi</p>
+          <h1 id="hero-heading">Furniture that defines your space.</h1>
           <p class="hero-intro" id="hero-description">
-            Explore imported and Indian furniture for your home, office, or
-            interior design project.
+            Explore imported and Indian furniture for your home, workspace, or
+            next interior design project.
           </p>
           <div class="hero-actions">
             <a
               class="button button-gold"
               id="hero-primary-cta"
               href="/shop.html"
-              >Shop Furniture <span aria-hidden="true">↗</span></a
             >
-            <a class="text-link light-link" href="#categories"
-              >Explore Collections <span aria-hidden="true">→</span></a
-            >
+              Shop furniture <span aria-hidden="true">↗</span>
+            </a>
+            <a class="home-link" href="#categories">
+              Browse categories <span aria-hidden="true">↓</span>
+            </a>
           </div>
-          <p class="hero-note">
-            A furniture &amp; interior design studio in Kirti Nagar
-          </p>
         </div>
-        <div
-          class="hero-art"
-          id="hero-art"
-          aria-label="Furniture from the ON BY INCENSE DESIGN collection"
-          role="img"
-        >
+
+        <div class="hero-art" id="hero-art">
           <img
             class="hero-art-image"
             id="hero-image"
-            alt=""
+            width="1672"
+            height="941"
+            alt="Furniture from the ON BY INCENSE DESIGN collection"
             fetchpriority="high"
             loading="eager"
             decoding="async"
           />
-          <div class="hero-art-shade" aria-hidden="true"></div>
-          <div class="hero-art-ring"></div>
-          <div class="hero-art-caption">
-            <span>ON BY INCENSE DESIGN</span
-            ><span>FURNITURE FOR EVERYDAY LIVING</span>
-          </div>
-        </div>
-        <div class="hero-index" aria-hidden="true">EST. NEW DELHI</div>
-      </section>
-
-      <section class="intro-band section-pad">
-        <p class="eyebrow">A MORE PERSONAL KIND OF SHOWROOM</p>
-        <div class="intro-band-content">
-          <h2>Furniture for <em>everyday life.</em></h2>
-          <div>
-            <p>
-              Find furniture for every room, from a single chair to a complete
-              space. Browse the collection or ask our team for help choosing.
-            </p>
-            <a class="text-link" href="/contact.html"
-              >Visit or speak with our team
-              <span aria-hidden="true">→</span></a
-            >
-          </div>
         </div>
       </section>
 
-      <section class="section-pad collection-section" id="categories">
+      <section
+        class="collection-section home-section"
+        id="categories"
+        aria-labelledby="category-heading"
+      >
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">SHOP BY TYPE</p>
-            <h2>Shop by <em>category.</em></h2>
-          </div>
-          <a class="text-link desktop-link" href="/shop.html"
-            >View all furniture <span aria-hidden="true">→</span></a
+          <h2 id="category-heading">Shop by <em>category.</em></h2>
+          <a class="home-link" href="/shop.html"
+            >All furniture <span aria-hidden="true">↗</span></a
           >
         </div>
+
         <div class="category-grid">
           <a
             class="category-tile category-chair"
             href="/shop.html?category=Chairs"
-            ><span class="category-number">01</span
-            ><span class="category-name">Chairs</span
-            ><span class="category-arrow">↗</span></a
           >
+            <span>Chairs</span
+            ><span class="category-arrow" aria-hidden="true">↗</span>
+          </a>
           <a
             class="category-tile category-sofa"
             href="/shop.html?category=Sofas"
-            ><span class="category-number">02</span
-            ><span class="category-name">Sofas</span
-            ><span class="category-arrow">↗</span></a
           >
+            <span>Sofas</span
+            ><span class="category-arrow" aria-hidden="true">↗</span>
+          </a>
           <a
             class="category-tile category-table"
             href="/shop.html?category=Tables"
-            ><span class="category-number">03</span
-            ><span class="category-name">Tables</span
-            ><span class="category-arrow">↗</span></a
           >
+            <span>Tables</span
+            ><span class="category-arrow" aria-hidden="true">↗</span>
+          </a>
           <a
             class="category-tile category-office"
             href="/shop.html?category=Office"
-            ><span class="category-number">04</span
-            ><span class="category-name">Office Furniture</span
-            ><span class="category-arrow">↗</span></a
           >
-          <a class="category-tile category-all" href="/shop.html"
-            ><span class="category-number">05</span
-            ><span class="category-name">All Furniture</span
-            ><span class="category-arrow">↗</span></a
-          >
+            <span>Office furniture</span
+            ><span class="category-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
 
-      <section class="section-pad product-section">
+      <section
+        class="product-section home-section hidden"
+        id="home-featured-section"
+        aria-labelledby="featured-heading"
+      >
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">FEATURED FURNITURE</p>
-            <h2>Explore our <em>collection.</em></h2>
-          </div>
-          <a class="text-link desktop-link" href="/shop.html"
-            >View all furniture <span aria-hidden="true">→</span></a
+          <h2 id="featured-heading">Featured <em>furniture.</em></h2>
+          <a class="home-link" href="/shop.html"
+            >View collection <span aria-hidden="true">↗</span></a
           >
         </div>
         <div class="product-grid" id="home-featured" aria-live="polite">
-          <div class="loading-state">Curating the collection…</div>
+          <div class="loading-state">Loading featured furniture…</div>
         </div>
-        <a class="text-link mobile-link" href="/shop.html"
-          >View all furniture <span aria-hidden="true">→</span></a
-        >
       </section>
 
-      <section class="section-pad home-offers-section hidden" id="home-offers">
+      <section
+        class="offer-band home-section hidden"
+        id="home-auto-discount"
+        aria-labelledby="home-promo-heading"
+      >
+        <div>
+          <p class="eyebrow">Automatic savings</p>
+          <h2 id="home-promo-heading">Furniture savings.</h2>
+        </div>
+        <div class="offer-detail">
+          <p id="home-promo-copy"></p>
+          <a class="home-link" href="/shop.html"
+            >Shop furniture <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+
+      <section
+        class="home-offers-section home-section hidden"
+        id="home-offers"
+        aria-labelledby="offers-heading"
+      >
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">GENUINE SHOWROOM OFFERS</p>
-            <h2>Special <em>Offers.</em></h2>
-          </div>
-          <a class="text-link desktop-link" href="/shop.html"
-            >Shop all furniture <span aria-hidden="true">→</span></a
+          <h2 id="offers-heading">Special <em>offers.</em></h2>
+          <a class="home-link" href="/shop.html"
+            >Shop furniture <span aria-hidden="true">↗</span></a
           >
         </div>
         <div
@@ -262,167 +259,94 @@
         ></div>
       </section>
 
-      <section class="section-pad bestseller-section">
+      <section
+        class="bestseller-section home-section hidden"
+        aria-labelledby="bestseller-heading"
+      >
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">SELECTED BY THE SHOWROOM</p>
-            <h2>Best <em>Sellers.</em></h2>
-          </div>
-          <a class="text-link desktop-link" href="/shop.html"
-            >Shop the collection <span aria-hidden="true">→</span></a
+          <h2 id="bestseller-heading">Best <em>sellers.</em></h2>
+          <a class="home-link" href="/shop.html"
+            >View collection <span aria-hidden="true">↗</span></a
           >
         </div>
         <div class="product-grid" id="home-bestsellers" aria-live="polite">
-          <div class="loading-state">Loading selected pieces…</div>
+          <div class="loading-state">Loading best sellers…</div>
         </div>
-        <a class="text-link mobile-link" href="/shop.html"
-          >Shop the collection <span aria-hidden="true">→</span></a
-        >
-      </section>
-
-      <section class="story-split">
-        <div
-          class="story-art"
-          aria-label="Furniture and interior design from the studio"
-          role="img"
-        >
-          <div class="story-orbit"></div>
-          <span>DESIGN FOR<br />YOUR SPACE</span>
-        </div>
-        <div class="story-copy">
-          <p class="eyebrow">INTERIOR DESIGN STUDIO</p>
-          <h2>A studio for<br /><em>the way you live.</em></h2>
-          <p>
-            Our showroom brings furniture and interior design together. Tell us
-            what you are imagining and our team can help you explore the right
-            direction.
-          </p>
-          <a class="button button-dark" href="/contact.html"
-            >Talk to the studio <span aria-hidden="true">↗</span></a
-          >
-        </div>
-      </section>
-
-      <section class="section-pad why-us-section">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">FURNITURE AND INTERIOR DESIGN</p>
-            <h2>Plan your space <em>with our team.</em></h2>
-          </div>
-        </div>
-        <div class="why-us-grid">
-          <article>
-            <span>01</span>
-            <h3>Imported &amp; Indian furniture</h3>
-            <p>Explore a considered mix of furniture styles in one showroom.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h3>Home &amp; office</h3>
-            <p>Browse pieces for living spaces, workspaces and shared rooms.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h3>Interior design</h3>
-            <p>
-              Talk with the studio about planning a space around your needs.
-            </p>
-          </article>
-          <article>
-            <span>04</span>
-            <h3>Personal assistance</h3>
-            <p>
-              Visit us in Kirti Nagar or contact the showroom for help choosing.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section-pad new-arrivals-section" id="home-new-section">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">RECENTLY ADDED</p>
-            <h2>New to the <em>showroom.</em></h2>
-          </div>
-          <a class="text-link desktop-link" href="/shop.html"
-            >Discover every piece <span aria-hidden="true">→</span></a
-          >
-        </div>
-        <div class="product-grid" id="home-new" aria-live="polite">
-          <div class="loading-state">Finding recent additions…</div>
-        </div>
-        <a class="text-link mobile-link" href="/shop.html"
-          >Discover every piece <span aria-hidden="true">→</span></a
-        >
       </section>
 
       <section
-        class="section-pad product-section home-more-section hidden"
-        id="home-more-section"
+        class="new-arrivals-section home-section hidden"
+        id="home-new-section"
+        aria-labelledby="new-heading"
       >
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">MORE FROM THE SHOWROOM</p>
-            <h2>More furniture to <em>explore.</em></h2>
-          </div>
-          <a class="text-link desktop-link" href="/shop.html"
-            >View all furniture <span aria-hidden="true">→</span></a
+          <h2 id="new-heading">New to the <em>showroom.</em></h2>
+          <a class="home-link" href="/shop.html"
+            >View collection <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="product-grid" id="home-new" aria-live="polite">
+          <div class="loading-state">Loading recent arrivals…</div>
+        </div>
+      </section>
+
+      <section
+        class="product-section home-more-section home-section hidden"
+        id="home-more-section"
+        aria-labelledby="more-heading"
+      >
+        <div class="section-heading">
+          <h2 id="more-heading">More to <em>explore.</em></h2>
+          <a class="home-link" href="/shop.html"
+            >View collection <span aria-hidden="true">↗</span></a
           >
         </div>
         <div class="product-grid" id="home-more" aria-live="polite"></div>
-        <a class="text-link mobile-link" href="/shop.html"
-          >View all furniture <span aria-hidden="true">→</span></a
-        >
       </section>
 
-      <section class="offer-band">
-        <div class="offer-symbol" aria-hidden="true">✳</div>
-        <div>
-          <p class="eyebrow light-eyebrow">
-            BUNDLE SAVINGS ON ELIGIBLE FURNITURE
+      <section class="story-split" aria-labelledby="studio-heading">
+        <div class="story-art" aria-hidden="true"></div>
+        <div class="story-copy">
+          <p class="eyebrow">Interior design studio</p>
+          <h2 id="studio-heading">A room that feels <em>like you.</em></h2>
+          <p>
+            Choosing one chair or furnishing a whole room? Tell our Kirti Nagar
+            team about your space. We’ll help you explore sizes, finishes, and
+            pieces that work together.
           </p>
-          <h2 id="home-promo-heading">Buy More.<br /><em>Save More.</em></h2>
+          <a class="home-link" href="/contact.html">
+            Talk to the studio <span aria-hidden="true">↗</span>
+          </a>
         </div>
-        <div class="offer-detail">
-          <p id="home-promo-copy">
-            Save more when you add eligible pieces to your order. Your discount
-            updates automatically in your cart.
-          </p>
-          <div
-            class="home-discount-tiers"
-            id="home-discount-tiers"
-            aria-label="Current discount tiers"
-          ></div>
-          <a class="button button-outline" href="/shop.html"
-            >Shop More &amp; Save <span aria-hidden="true">↗</span></a
-          >
-        </div>
-        <p class="offer-footnote">
-          Discounts apply to eligible products. See cart for current offer
-          details.
-        </p>
       </section>
 
-      <section class="visit-strip section-pad">
+      <section class="visit-strip home-section" aria-labelledby="visit-heading">
         <div>
-          <p class="eyebrow">COME BY, WE'RE HERE</p>
-          <h2>Find us in<br /><em>Kirti Nagar.</em></h2>
+          <p class="eyebrow">Visit the showroom</p>
+          <h2 id="visit-heading">Find us in <em>Kirti Nagar.</em></h2>
         </div>
         <div class="visit-info">
           <p id="home-showroom-address">
-            7/27, Block 7, Kirti Nagar Industrial Area<br />Kirti Nagar, Delhi,
-            110015, India
+            7/27, Block 7, Kirti Nagar Industrial Area<br />
+            Kirti Nagar, Delhi, 110015, India
           </p>
-          <p id="home-showroom-hours">Open all days<br />9 AM – 9 PM</p>
-          <a class="text-link" href="/contact.html"
-            >Plan a visit <span aria-hidden="true">→</span></a
-          ><a class="text-link" data-whatsapp href="https://wa.me/919217299927"
-            >Ask us on WhatsApp <span aria-hidden="true">↗</span></a
-          >
+          <p id="home-showroom-hours">Open all days · 9 AM – 9 PM</p>
+          <div class="visit-actions">
+            <a class="home-link" href="/contact.html"
+              >Plan a visit <span aria-hidden="true">→</span></a
+            >
+            <a
+              class="home-link"
+              data-whatsapp
+              href="https://wa.me/919217299927"
+            >
+              Ask on WhatsApp <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
-        <div class="visit-monogram" aria-hidden="true">O<span>·</span>I</div>
       </section>
     </main>
+
     <div id="site-footer"></div>
   </body>
 </html>

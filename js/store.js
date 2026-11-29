@@ -140,28 +140,11 @@ export function cartItemsForQuote(items) {
   });
 }
 
-function lineArt(category) {
-  const kind = String(category || "").toLowerCase();
-  if (kind.includes("sofa")) {
-    return '<svg viewBox="0 0 180 150" aria-hidden="true"><path d="M42 77V55c0-9 7-16 16-16h64c9 0 16 7 16 16v22"/><path d="M42 64h-8c-7 0-12 6-12 13v31c0 7 5 12 12 12h132c7 0 12-5 12-12V77c0-7-5-13-12-13h-8"/><path d="M34 92h112M48 78v14m84-14v14M37 120v15m106-15v15M58 40v43m64-43v43"/></svg>';
-  }
-  if (kind.includes("table")) {
-    return '<svg viewBox="0 0 180 150" aria-hidden="true"><path d="M30 51h120l-9 18H39z"/><path d="M47 69v63m86-63v63M39 132h102M55 83h70"/></svg>';
-  }
-  if (kind.includes("office")) {
-    return '<svg viewBox="0 0 180 150" aria-hidden="true"><path d="M62 20h56v49H62zM55 34h-9v44h88V34h-9M90 69v29m0 0-31 16m31-16 31 16m-31-16v34M74 126h32"/></svg>';
-  }
-  if (kind.includes("chair")) {
-    return '<svg viewBox="0 0 180 150" aria-hidden="true"><path d="M58 22h64v55H58zM48 76h84v22H48zM57 98l-10 34m76-34 10 34M58 77V54h64v23m-43 21v26m24-26v26"/></svg>';
-  }
-  return '<svg viewBox="0 0 180 150" aria-hidden="true"><path d="M38 47h104v25H38zM49 72v57m82-57v57M43 129h94"/></svg>';
-}
-
 export function productVisual(product, className, imageLoading) {
   const images = Array.isArray(product.images) ? product.images : [];
   const src = images.length ? images[0] : "";
   const outer = className ? "product-visual " + className : "product-visual";
-  let visual = "";
+  let visual = '<div class="product-image-empty" aria-hidden="true"></div>';
   if (src) {
     visual =
       '<img class="product-photo" src="' +
@@ -169,13 +152,6 @@ export function productVisual(product, className, imageLoading) {
       '" alt="' +
       escapeHtml(product.name) +
       ' furniture photograph" loading="' + (imageLoading || "lazy") + '" decoding="async">';
-  } else {
-    visual =
-      '<div class="product-placeholder" role="img" aria-label="Product photo not available yet">' +
-      '<span class="placeholder-art">' +
-      lineArt(product.category) +
-      "</span>" +
-      '<span class="placeholder-label">Product photo coming soon</span></div>';
   }
   const badge = isAvailableForSale(product)
     ? '<span class="product-badge">Available for sale</span>'
@@ -192,12 +168,13 @@ export function productCard(product, discountRules) {
   if (product.new_arrival) tags.push("New arrival");
   if (product.bestseller) tags.push("Best Seller");
   if (activeSale(product)) tags.push("Special Offer");
-  const offerIsActive = Boolean(discountRules && discountRules.discounts_enabled);
+  const offerPercent = Number(discountRules && discountRules.automatic_discount_percent);
+  const offerIsActive = discountRules && discountRules.automatic_discount_enabled === true && offerPercent > 0;
   const eligible = product.discount_eligible &&
     (!activeSale(product) || product.sale_stack_discounts) &&
     currentPrice(product) >= Number(discountRules ? discountRules.min_eligible_price_paise : 0);
   const offerLabel = !offerIsActive ? "" :
-    (eligible ? "Bundle discount applies" : (activeSale(product) ? "Sale price only · no bundle discount" : "Not included in bundle discount"));
+    (eligible ? offerPercent + "% automatic discount applies" : (activeSale(product) ? "Sale price only · excluded from automatic discount" : "Not eligible for automatic discount"));
   return (
     '<article class="product-card">' +
     '<a class="product-card-image-link" href="' +
@@ -284,19 +261,12 @@ function updateNavSettings(settings) {
   const host = document.getElementById("site-header");
   if (!host) return;
   const brandName = escapeHtml(settings.business_name || "ON BY INCENSE DESIGN");
-  const announcement = String(settings.announcement || "Furniture for your home and workspace · Visit our Kirti Nagar showroom")
-    .replace(/\bdemo prices?\b/gi, "prices for guidance")
-    .replace(/\bdemo\b/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
   const brandLink = host.querySelector(".brand");
   const brandElement = host.querySelector(".brand-name");
   const taglineElement = host.querySelector(".brand-copy small");
-  const announcementElement = host.querySelector("#announcement-bar");
   if (brandElement) brandElement.innerHTML = brandName.replace(/ INCENSE DESIGN$/, " <span>INCENSE DESIGN</span>");
   if (brandLink) brandLink.setAttribute("aria-label", (settings.business_name || "ON BY INCENSE DESIGN") + " homepage");
   if (taglineElement) taglineElement.textContent = settings.tagline || "Imported & Indian Furniture | Interior Design Studio";
-  if (announcementElement) announcementElement.textContent = announcement;
   const navHrefs = { home: "index.html", shop: "shop.html", about: "about.html", contact: "contact.html", cart: "cart.html" };
   host.querySelectorAll("[data-nav-page]").forEach(function (link) {
     const page = link.getAttribute("data-nav-page");
@@ -321,14 +291,6 @@ function renderNav(settings) {
   const tagline = escapeHtml(
     settings.tagline || "Imported & Indian Furniture | Interior Design Studio",
   );
-  const announcement = String(
-    settings.announcement ||
-      "Furniture for your home and workspace · Visit our Kirti Nagar showroom",
-  )
-    .replace(/\bdemo prices?\b/gi, "prices for guidance")
-    .replace(/\bdemo\b/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
   const navItems = [
     ["Home", "index.html", "home"],
     ["Shop Furniture", "shop.html", "shop"],
@@ -346,13 +308,10 @@ function renderNav(settings) {
     })
     .join("");
   if (!host.querySelector(".site-header")) host.innerHTML =
-    '<div class="announcement-bar" id="announcement-bar">' +
-    escapeHtml(announcement) +
-    "</div>" +
     '<header class="site-header"><div class="nav-shell">' +
     '<a class="brand" href="' + pageHref("index.html") + '" aria-label="' +
     brandName +
-    ' homepage"><img src="/assets/logos/ON_BY_INCENSE_DESIGN_Logo.svg" alt="" width="42" height="42"><span class="brand-copy"><strong class="brand-name">' +
+    ' homepage"><img src="/assets/logos/ON_BY_INCENSE_DESIGN_Logo.svg" alt="" width="46" height="42"><span class="brand-copy"><strong class="brand-name">' +
     brandName.replace(/ INCENSE DESIGN$/, " <span>INCENSE DESIGN</span>") +
     "</strong><small>" +
     tagline +
@@ -456,7 +415,7 @@ function renderFooter(settings) {
     ) +
     "</p></div>" +
     '<div class="footer-column"><h2>Explore</h2><a href="' + pageHref("shop.html") + '">All furniture</a><a href="' + pageHref("shop.html") + '?category=Chairs">Chairs</a><a href="' + pageHref("shop.html") + '?category=Sofas">Sofas</a><a href="' + pageHref("shop.html") + '?category=Tables">Tables</a></div>' +
-    '<div class="footer-column"><h2>The studio</h2><a href="' + pageHref("about.html") + '">About us</a><a href="' + pageHref("contact.html") + '">Visit the showroom</a><a href="' + pageHref("contact.html") + '">Interior design</a></div>' +
+    '<div class="footer-column"><h2>The studio</h2><a href="' + pageHref("about.html") + '">About us</a><a href="' + pageHref("contact.html") + '">Visit the showroom</a><a href="' + pageHref("contact.html") + '">Interior design</a><a href="' + pageHref("admin.html") + '">Admin page</a></div>' +
     '<div class="footer-column"><h2>Come by</h2><p>' +
     address +
     '</p><a data-whatsapp href="https://wa.me/' + whatsapp + '">Chat on WhatsApp</a>' + emailLink + '<p>Open every day · ' +
@@ -574,11 +533,16 @@ async function renderMiniCart() {
       return byId.has(item.id);
     });
     if (valid.length !== cart.length) saveCart(valid);
-    let subtotal = 0;
+    if (!valid.length) return;
+    const quote = await api("/api/cart/quote", {
+      method: "POST",
+      body: { items: valid.map((item) => ({ product_id: item.id, quantity: item.quantity })) },
+    });
+    const quoteLines = new Map(quote.lines.map((line) => [line.product_id, line]));
     list.innerHTML = valid
       .map(function (item) {
         const product = byId.get(item.id);
-        subtotal += currentPrice(product) * item.quantity;
+        const line = quoteLines.get(item.id);
         return (
           '<div class="drawer-line">' +
           productVisual(product) +
@@ -586,9 +550,10 @@ async function renderMiniCart() {
           escapeHtml(product.name) +
           "</h3><p>" +
           item.quantity +
-          " × " +
-          money(currentPrice(product)) +
-          '</p></div><button type="button" data-drawer-remove="' +
+          " × " + money(line.price_paise) + " each" +
+          (Number(line.discount_paise) > 0 ? '<br><small>Automatic discount: − ' + money(line.discount_paise) + '</small>' : "") +
+          "</p><strong>" + money(line.total_after_discount_paise) + "</strong>" +
+          '</div><button type="button" data-drawer-remove="' +
           product.id +
           '" aria-label="Remove ' +
           escapeHtml(product.name) +
@@ -596,10 +561,10 @@ async function renderMiniCart() {
         );
       })
       .join("");
-    footer.innerHTML =
-      '<p class="drawer-subtotal"><span>Estimated subtotal</span><strong>' +
-      money(subtotal) +
-      '</strong></p><p class="drawer-note">Listed prices and bundle savings are estimates. The showroom will confirm your final price.</p><a class="button button-dark button-wide" href="' + pageHref("cart.html") + '">Review cart <span aria-hidden="true">→</span></a><a class="drawer-continue" href="' + pageHref("shop.html") + '">Continue shopping</a>';
+    footer.innerHTML = '<p class="drawer-subtotal"><span>Subtotal</span><strong>' + money(quote.subtotal_paise) + '</strong></p>' +
+      (quote.automatic_discount_enabled ? '<p class="drawer-subtotal"><span>Furniture discount (' + quote.discount_percent + '%)</span><strong>− ' + money(quote.discount_paise) + '</strong></p>' : "") +
+      '<p class="drawer-subtotal"><span>Merchandise total</span><strong>' + money(quote.total_paise) + '</strong></p>' +
+      '<p class="drawer-note">Delivery charges will be confirmed by the showroom.</p><a class="button button-dark button-wide" href="' + pageHref("cart.html") + '">Review cart <span aria-hidden="true">→</span></a><a class="drawer-continue" href="' + pageHref("shop.html") + '">Continue shopping</a>';
     list.querySelectorAll("[data-drawer-remove]").forEach(function (button) {
       button.addEventListener("click", function () {
         saveCart(

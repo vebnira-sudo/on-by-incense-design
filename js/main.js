@@ -80,16 +80,14 @@ function setHeroHeading() {
   const target = byId("hero-heading");
   if (!target || !settings.homepage_heading) return;
   const heading = String(settings.homepage_heading).trim();
-  window.setTimeout(function () {
-    const parts = heading.split(/\s+/);
-    const last = parts.pop() || "";
-    target.innerHTML =
-      escapeHtml(parts.join(" ")) +
-      (parts.length ? "<br>" : "") +
-      "<em>" +
-      escapeHtml(last) +
-      "</em>";
-  }, 4000);
+  const parts = heading.split(/\s+/);
+  const last = parts.pop() || "";
+  target.innerHTML =
+    escapeHtml(parts.join(" ")) +
+    (parts.length ? " " : "") +
+    "<em>" +
+    escapeHtml(last) +
+    "</em>";
 }
 
 function safeStoreHref(value, fallback) {
@@ -100,39 +98,25 @@ function safeStoreHref(value, fallback) {
 }
 
 function configureHeroImage(value) {
+  const heroArt = byId("hero-art");
   const heroImage = byId("hero-image");
+  if (heroArt) heroArt.style.removeProperty("background-image");
   if (!heroImage) return;
 
-  if (heroImage.dataset.loadHandlersReady !== "true") {
-    const revealCurrentImage = function () {
-      const expectedUrl = heroImage.dataset.expectedSrc;
-      if (
-        expectedUrl &&
-        heroImage.currentSrc === expectedUrl &&
-        heroImage.complete &&
-        heroImage.naturalWidth > 0
-      ) {
-        heroImage.classList.add("is-loaded");
-      }
-    };
-    heroImage.addEventListener("load", revealCurrentImage);
-    heroImage.addEventListener("error", function () {
-      const expectedUrl = heroImage.dataset.expectedSrc;
-      if (expectedUrl && heroImage.currentSrc === expectedUrl) {
-        heroImage.classList.remove("is-loaded");
-      }
-    });
-    heroImage.dataset.loadHandlersReady = "true";
-  }
-
+  const clearHero = () => {
+    heroImage.classList.remove("is-loaded");
+    heroImage.removeAttribute("src");
+    heroImage.removeAttribute("srcset");
+    heroImage.removeAttribute("sizes");
+    delete heroImage.dataset.expectedSrc;
+    document.querySelector('link[data-home-hero-preload="true"]')?.remove();
+  };
   const image = String(value || "").trim();
   const localImage = /^images\/[A-Za-z0-9 _().-]+\.(jpe?g|png|webp|avif)$/i.test(image);
   const rootRelativeImage = image.startsWith("/") && !image.startsWith("//");
   const remoteImage = /^https:\/\//i.test(image);
   if (!image || !(localImage || rootRelativeImage || remoteImage)) {
-    heroImage.classList.remove("is-loaded");
-    heroImage.removeAttribute("src");
-    delete heroImage.dataset.expectedSrc;
+    clearHero();
     return;
   }
 
@@ -140,33 +124,52 @@ function configureHeroImage(value) {
   try {
     imageUrl = new URL(image, window.location.href).href;
   } catch (_error) {
-    heroImage.classList.remove("is-loaded");
-    heroImage.removeAttribute("src");
-    delete heroImage.dataset.expectedSrc;
+    clearHero();
     return;
   }
 
-  if (heroImage.dataset.expectedSrc === imageUrl) {
-    if (
-      heroImage.currentSrc === imageUrl &&
-      heroImage.complete &&
-      heroImage.naturalWidth > 0
-    ) {
+  const matchesExpectedImage = () => {
+    const expectedUrl = heroImage.dataset.expectedSrc;
+    if (!expectedUrl || !heroImage.currentSrc) return false;
+    try {
+      return new URL(heroImage.currentSrc, window.location.href).href === expectedUrl;
+    } catch (_error) {
+      return false;
+    }
+  };
+  const revealLoadedImage = () => {
+    if (matchesExpectedImage() && heroImage.complete && heroImage.naturalWidth > 0) {
       heroImage.classList.add("is-loaded");
     }
+  };
+
+  if (heroImage.dataset.loadHandlersReady !== "true") {
+    heroImage.addEventListener("load", revealLoadedImage);
+    heroImage.addEventListener("error", () => {
+      if (matchesExpectedImage()) heroImage.classList.remove("is-loaded");
+    });
+    heroImage.dataset.loadHandlersReady = "true";
+  }
+
+  if (heroImage.dataset.expectedSrc === imageUrl) {
+    revealLoadedImage();
     return;
   }
 
   heroImage.classList.remove("is-loaded");
   heroImage.dataset.expectedSrc = imageUrl;
+  document.querySelector('link[data-home-hero-preload="true"]')?.remove();
+  const preload = document.createElement("link");
+  preload.rel = "preload";
+  preload.as = "image";
+  preload.href = imageUrl;
+  preload.fetchPriority = "high";
+  preload.dataset.homeHeroPreload = "true";
+  document.head.appendChild(preload);
+  heroImage.removeAttribute("srcset");
+  heroImage.removeAttribute("sizes");
   heroImage.src = imageUrl;
-  if (
-    heroImage.currentSrc === imageUrl &&
-    heroImage.complete &&
-    heroImage.naturalWidth > 0
-  ) {
-    heroImage.classList.add("is-loaded");
-  }
+  revealLoadedImage();
 }
 
 function configureHomeContent() {
@@ -178,14 +181,13 @@ function configureHomeContent() {
     cta.href = safeStoreHref(settings.hero_cta_url, "/shop.html");
     if (settings.hero_cta_text && cta.firstChild) cta.firstChild.textContent = settings.hero_cta_text + " ";
   }
-  const promo = byId("home-promo-heading");
-  if (promo && settings.promotional_heading) {
-    const words = String(settings.promotional_heading).trim().split(/\s+/);
-    const accent = words.pop() || "";
-    promo.innerHTML = escapeHtml(words.join(" ")) + (words.length ? "<br>" : "") + "<em>" + escapeHtml(accent) + "</em>";
-  }
+  const discount = settings.discounts || {};
+  const percent = Number(discount.automatic_discount_percent);
+  const offerActive = discount.automatic_discount_enabled === true && Number.isFinite(percent) && percent > 0;
+  const offerSection = byId("home-auto-discount");
+  if (offerSection) offerSection.classList.toggle("hidden", !offerActive);
   const promoCopy = byId("home-promo-copy");
-  if (promoCopy) promoCopy.textContent = "Add eligible furniture to your cart to see your bundle savings. The showroom will confirm your final price.";
+  if (promoCopy && offerActive) promoCopy.textContent = percent + "% off eligible furniture. Applied automatically in your cart.";
   const address = byId("home-showroom-address");
   if (address && settings.address) address.textContent = settings.address;
   const hours = byId("home-showroom-hours");
@@ -256,31 +258,48 @@ function pickDiverseProducts(products, count, excludedIds) {
 
 function renderHome(products) {
   const publicProducts = products.filter((product) => !product.is_demo);
-  const offers = settings.special_offers_enabled
-    ? pickDiverseProducts(publicProducts.filter((product) => activeSale(product)), 8, new Set())
+  const productById = new Map(publicProducts.map((product) => [Number(product.id), product]));
+  const pinnedFeatured = Array.isArray(settings.featured_products)
+    ? settings.featured_products.map((id) => productById.get(Number(id))).filter(Boolean)
     : [];
-  const seenIds = new Set(offers.map((product) => Number(product.id)));
-  const selectedFeatured = publicProducts.filter((product) => product.featured && !seenIds.has(Number(product.id))).slice(0, 8);
-  const featuredIds = new Set(selectedFeatured.map((product) => Number(product.id)));
-  let featured = selectedFeatured.concat(pickDiverseProducts(publicProducts, 8 - selectedFeatured.length, new Set([...seenIds, ...featuredIds])));
-  if (featured.length < 8) {
-    featured = featured.concat(pickDiverseProducts(publicProducts, 8 - featured.length, new Set(featured.map((product) => Number(product.id)))));
+  const featuredCandidates = pinnedFeatured.concat(publicProducts.filter((product) => product.featured));
+  const featured = [];
+  const seenIds = new Set();
+  for (const product of featuredCandidates) {
+    const id = Number(product.id);
+    if (seenIds.has(id) || featured.length >= 4) continue;
+    featured.push(product);
+    seenIds.add(id);
   }
-  featured.forEach((product) => seenIds.add(Number(product.id)));
-  const favorites = publicProducts.filter((product) => product.bestseller).slice(0, 8);
+  if (featured.length < 4) {
+    for (const product of pickDiverseProducts(publicProducts, 4 - featured.length, seenIds)) {
+      featured.push(product);
+      seenIds.add(Number(product.id));
+    }
+  }
+  const offers = settings.special_offers_enabled
+    ? pickDiverseProducts(publicProducts.filter((product) => activeSale(product)), 4, seenIds)
+    : [];
+  offers.forEach((product) => seenIds.add(Number(product.id)));
+  const favorites = pickDiverseProducts(publicProducts.filter((product) => product.bestseller), 4, seenIds);
   favorites.forEach((product) => seenIds.add(Number(product.id)));
   const arrivals = settings.new_arrivals_enabled
     ? publicProducts
-      .filter((product) => product.new_arrival)
+      .filter((product) => product.new_arrival && !seenIds.has(Number(product.id)))
       .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))
-      .slice(0, 8)
+      .slice(0, 4)
     : [];
   arrivals.forEach((product) => seenIds.add(Number(product.id)));
-  const moreFurniture = pickDiverseProducts(publicProducts, 12, seenIds);
+  const moreFurniture = pickDiverseProducts(publicProducts, 4, seenIds);
+  const featuredSection = byId("home-featured-section");
+  const showFeatured = featured.length > 0 || Boolean(productLoadError);
+  if (featuredSection) featuredSection.classList.toggle("hidden", !showFeatured);
   if (byId("home-featured")) {
     byId("home-featured").innerHTML = featured.length
       ? featured.map(function (product) { return productCard(product, settings.discounts); }).join("")
-      : '<div class="empty-inline">' + escapeHtml(productLoadError || "Featured pieces will appear here as the showroom updates its collection.") + (productLoadError ? ' <button class="button button-outline-dark" type="button" data-retry-products>Try again</button>' : "") + "</div>";
+      : productLoadError
+        ? '<div class="empty-inline">' + escapeHtml(productLoadError) + ' <button class="button button-outline-dark" type="button" data-retry-products>Try again</button></div>'
+        : "";
   }
   document.querySelectorAll("[data-retry-products]").forEach((button) => button.addEventListener("click", () => window.location.reload()));
   if (byId("home-bestsellers")) {
@@ -305,13 +324,6 @@ function renderHome(products) {
     moreSection.classList.toggle("hidden", !moreFurniture.length);
     byId("home-more").innerHTML = moreFurniture.map((product) => productCard(product, settings.discounts)).join("");
   }
-  const tiersHost = byId("home-discount-tiers");
-  if (tiersHost) {
-    const tiers = settings.discounts && settings.discounts.tiers ? settings.discounts.tiers : [];
-    tiersHost.innerHTML = tiers.filter((tier) => Number(tier.percent) > 0)
-      .map((tier) => '<span>' + Number(tier.min_items) + (Number(tier.min_items) >= 6 ? '+ items · ' : ' items · ') + Number(tier.percent) + '% off</span>')
-      .join("");
-  }
   wireAddButtons(products);
 }
 
@@ -319,27 +331,29 @@ function initShop(products) {
   const grid = byId("shop-products");
   if (!grid) return;
   const discountHost = byId("shop-discount-progress");
+  const discountSection = byId("shop-offer");
+  const query = new URLSearchParams(window.location.search);
+  const filterPanel = byId("shop-filter-panel");
+  if (filterPanel && window.matchMedia("(max-width: 900px)").matches && !query.has("category") && !query.has("search")) {
+    filterPanel.open = false;
+  }
   async function updateShopDiscount() {
     if (!discountHost) return;
+    const discount = settings.discounts || {};
+    const percent = Number(discount.automatic_discount_percent);
+    const offerActive = discount.automatic_discount_enabled === true && Number.isFinite(percent) && percent > 0;
+    if (discountSection) discountSection.classList.toggle("hidden", !offerActive);
+    if (!offerActive) return;
     const cart = getCart();
     if (cart.length) {
       try {
         discountHost.innerHTML = renderProgress(await getCartQuote(cart));
       } catch (_error) {
-        discountHost.innerHTML = '<p class="shop-discount-message">Your bundle savings will appear in your cart.</p>';
+        discountHost.innerHTML = '<p class="shop-discount-message">' + percent + '% off eligible furniture. Applied automatically in your cart.</p>';
       }
       return;
     }
-    const tiers = settings.discounts && settings.discounts.tiers
-      ? settings.discounts.tiers
-      : [{ min_items: 2, percent: 3 }, { min_items: 3, percent: 5 }, { min_items: 4, percent: 8 }, { min_items: 5, percent: 10 }, { min_items: 6, percent: 15 }];
-    const offers = tiers
-      .filter(function (tier) { return Number(tier.percent) > 0; })
-      .map(function (tier) {
-        return '<span>' + Number(tier.min_items) + ' items · ' + Number(tier.percent) + '% off</span>';
-      })
-      .join("");
-    discountHost.innerHTML = '<p class="shop-discount-message"><strong>Save on eligible furniture when you buy more.</strong> Savings are shown in your cart.</p><div class="shop-discount-tiers">' + offers + '</div>';
+    discountHost.innerHTML = '<p class="shop-discount-message"><strong>' + percent + '% off eligible furniture.</strong> Applied automatically in your cart.</p>';
   }
   updateShopDiscount();
   window.addEventListener("onby:cartchange", updateShopDiscount);
@@ -360,7 +374,6 @@ function initShop(products) {
   const pageSize = 24;
   let visibleLimit = pageSize;
   let currentResults = [];
-  const query = new URLSearchParams(window.location.search);
   search.value = query.get("search") || "";
   const requestedCategory = query.get("category") || "";
   if (
@@ -554,8 +567,9 @@ async function initProduct(products) {
     const discountEligible = product.discount_eligible &&
       (!activeSale(product) || product.sale_stack_discounts) &&
       currentPrice(product) >= Number(settings.discounts ? settings.discounts.min_eligible_price_paise : 0);
-    const discountLabel = settings.discounts && settings.discounts.discounts_enabled
-      ? (discountEligible ? "Bundle discount applies" : "Not included in bundle discount")
+    const discountPercent = Number(settings.discounts && settings.discounts.automatic_discount_percent);
+    const discountLabel = settings.discounts && settings.discounts.automatic_discount_enabled === true && discountPercent > 0
+      ? (discountEligible ? discountPercent + "% automatic discount applies in your cart" : "Not eligible for the automatic discount")
       : "";
     const stockClass = availableForSale ? "stock-line" : "stock-line out";
     const thumbs =
@@ -578,6 +592,10 @@ async function initProduct(products) {
             .join("") +
           "</div>"
         : "";
+    const productDetails = [
+      product.dimensions ? `Dimensions: ${product.dimensions}` : "",
+      product.materials ? `Materials: ${product.materials}` : "",
+    ].filter(Boolean);
     host.innerHTML =
       '<div class="product-gallery"><div class="product-gallery-main" id="gallery-main">' +
       productVisual(product, "gallery-visual", "eager") +
@@ -597,9 +615,10 @@ async function initProduct(products) {
       '<p class="detail-description">' +
       escapeHtml(
         product.description ||
-          "Contact us for dimensions, materials, and other product details.",
+          (productDetails.length ? "" : "Contact us for dimensions, materials, and other product details."),
       ) +
       "</p>" +
+      (productDetails.length ? '<p class="detail-product-facts">' + productDetails.map(escapeHtml).join("<br>") + "</p>" : "") +
       '<p class="' +
       stockClass +
       '">' +
@@ -760,94 +779,31 @@ function cartProduct(productId, products) {
 }
 
 function renderProgress(quote) {
-  if (!quote.discounts_enabled) {
-    return '<div class="summary-progress"><p>No bundle offer is available right now.</p></div>';
-  }
-  if (!quote.next_tier) {
-    if (quote.eligible_units === 0) {
-      return '<div class="summary-progress"><p>Add eligible furniture to unlock a discount.</p></div>';
-    }
-    return (
-      '<div class="summary-progress"><p>You unlocked the maximum discount: <strong>' +
-      quote.discount_percent +
-      '% OFF</strong>.</p><div class="progress-track"><span style="width:100%"></span></div></div>'
-    );
-  }
-  const nextCount = Number(quote.next_tier.min_items);
-  const percent = Number(quote.next_tier.percent);
-  const remaining = Math.max(0, nextCount - Number(quote.eligible_units));
-  const progress = Math.min(
-    100,
-    Math.round((Number(quote.eligible_units) / nextCount) * 100),
-  );
-  const unlocked = Number(quote.discount_percent) > 0
-    ? '<p class="discount-unlocked">You unlocked <strong>' + Number(quote.discount_percent) + '% OFF!</strong></p>'
-    : "";
-  const remainingText = remaining === 1
-    ? "Add 1 more eligible item"
-    : "Add " + remaining + " more eligible items";
-  return (
-    '<div class="summary-progress">' + unlocked + '<p>' +
-    remainingText +
-    " for <strong>" +
-    percent +
-    '% OFF</strong>.</p><div class="progress-track" role="progressbar" aria-valuenow="' +
-    progress +
-    '" aria-valuemin="0" aria-valuemax="100"><span style="width:' +
-    progress +
-    '%"></span></div><p class="progress-labels"><span>' +
-    quote.eligible_units +
-    " eligible items</span><span>" +
-    nextCount +
-    " items · " +
-    percent +
-    "%</span></p></div>"
-  );
+  if (!quote.automatic_discount_enabled || Number(quote.discount_percent) <= 0) return "";
+  const applied = Number(quote.discount_paise) > 0
+    ? " " + money(quote.discount_paise) + " has been applied."
+    : " Items that qualify receive it automatically.";
+  return '<div class="summary-progress"><p>' + Number(quote.discount_percent) + "% off eligible furniture is applied automatically." + applied + "</p></div>";
 }
 
 function summaryMarkup(quote, checkout) {
   const lines = checkout
-    ? quote.lines
-        .map(function (line) {
-          return (
-            '<div class="summary-line"><span>' +
-            escapeHtml(line.name) +
-            " × " +
-            line.quantity +
-            "</span><strong>" +
-            money(line.line_total_paise) +
-            "</strong></div>"
-          );
-        })
-        .join("")
+    ? quote.lines.map(function (line) {
+        return '<div class="summary-line"><span>' + escapeHtml(line.name) + ' &times; ' + line.quantity +
+          '<small>' + money(line.price_paise) + ' each · Item subtotal ' + money(line.line_total_paise) + '</small></span><strong>' +
+          money(line.total_after_discount_paise) + '</strong></div>' +
+          (Number(line.discount_paise) > 0 ? '<div class="summary-row summary-line-discount"><span>Item discount</span><strong>&minus; ' + money(line.discount_paise) + '</strong></div>' : '');
+      }).join("")
     : "";
-  return (
-    "<h2>" +
-    (checkout ? "Your order" : "Your Cart") +
-    "</h2>" +
-    lines +
-    '<div class="summary-row"><span>Subtotal</span><strong>' +
-    money(quote.subtotal_paise) +
-    "</strong></div>" +
-    '<div class="summary-row discount"><span>Bundle discount (' +
-    quote.discount_percent +
-    "%)</span><strong>− " +
-    money(quote.discount_paise) +
-    "</strong></div>" +
-    '<div class="summary-row total"><span>Estimated total</span><strong>' +
-    money(quote.total_paise) +
-    "</strong></div>" +
-    '<p class="summary-note">' +
-    (Number(quote.discount_paise) > 0 ? "Bundle savings of " + money(quote.discount_paise) + " are included. " : "") +
-    escapeHtml(quote.delivery_note) +
-    " The showroom will confirm the final price before you decide.</p>" +
+  return '<h2>' + (checkout ? 'Your order' : 'Your Cart') + '</h2>' + lines +
+    '<div class="summary-row"><span>Subtotal</span><strong>' + money(quote.subtotal_paise) + '</strong></div>' +
+    (quote.automatic_discount_enabled ? '<div class="summary-row discount"><span>Furniture discount (' + quote.discount_percent + '%)</span><strong>&minus; ' + money(quote.discount_paise) + '</strong></div>' : '') +
+    '<div class="summary-row total"><span>Merchandise total</span><strong>' + money(quote.total_paise) + '</strong></div>' +
+    '<p class="summary-note">' + (Number(quote.discount_paise) > 0 ? 'Automatic furniture savings of ' + money(quote.discount_paise) + ' are included. ' : '') +
+    escapeHtml(quote.delivery_note) + ' The showroom will confirm the final price before you decide.</p>' +
     renderProgress(quote) +
-    (checkout
-      ? ""
-      : '<a class="button button-dark button-wide" href="/checkout.html">Continue to checkout <span aria-hidden="true">→</span></a><a class="text-link" href="/shop.html">Continue shopping <span aria-hidden="true">→</span></a>')
-  );
+    (checkout ? '' : '<a class="button button-dark button-wide" href="/checkout.html">Continue to checkout <span aria-hidden="true">&rarr;</span></a><a class="text-link" href="/shop.html">Continue shopping <span aria-hidden="true">&rarr;</span></a>');
 }
-
 async function getCartQuote(cart) {
   return api("/api/cart/quote", {
     method: "POST",
@@ -932,11 +888,9 @@ async function renderCart(products) {
           '">' +
           escapeHtml(product.name) +
           '</a></h2><p class="cart-price">' +
-          productPriceMarkup(product) +
-          ' <small>guide price each</small></p>' +
-          (quote.discounts_enabled ? '<p class="cart-offer-note' + (line.discount_eligible ? "" : " excluded") + '">' +
-            (line.discount_eligible ? "Bundle discount applies" : "Not included in bundle discount") +
-            "</p>" : "") +
+          money(line.price_paise) + ' <small>unit price</small></p>' +
+          '<p class="cart-line-subtotal">Item subtotal ' + money(line.line_total_paise) + '</p>' +
+          (Number(line.discount_paise) > 0 ? '<p class="cart-offer-note">Automatic discount &minus; ' + money(line.discount_paise) + '</p>' : (quote.automatic_discount_enabled && !line.discount_eligible ? '<p class="cart-offer-note excluded">Not eligible for the automatic discount</p>' : "")) +
           '</div><div class="cart-row-actions"><div class="quantity-control"><button type="button" data-cart-qty="' +
           product.id +
           '" data-step="-1" aria-label="Decrease ' +
@@ -948,7 +902,7 @@ async function renderCart(products) {
           '" data-step="1" aria-label="Increase ' +
           escapeHtml(product.name) +
           ' quantity">+</button></div><span class="cart-row-total">' +
-          money(line.line_total_paise) +
+          money(line.total_after_discount_paise) +
           '</span><button class="remove-item" type="button" data-cart-remove="' +
           product.id +
           '">Remove</button></div></article>'
@@ -982,6 +936,28 @@ async function initCheckout() {
     summaryHost.innerHTML = "";
     return;
   }
+
+  const draftKey = "onby_checkout_draft_v1";
+  const requestKey = "onby_checkout_request_v1";
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey) || "{}");
+    Object.entries(draft).forEach(([name, value]) => {
+      const field = form.elements.namedItem(name);
+      if (field && typeof value === "string") field.value = value;
+    });
+  } catch (_error) {}
+  function saveDraft() {
+    const draft = Object.fromEntries(new FormData(form).entries());
+    try {
+      const serialized = JSON.stringify(draft);
+      const previous = sessionStorage.getItem(draftKey);
+      if (previous && previous !== serialized) sessionStorage.removeItem(requestKey);
+      sessionStorage.setItem(draftKey, serialized);
+    } catch (_error) {}
+  }
+  form.addEventListener("input", saveDraft);
+  let submitting = false;
+
   try {
     const quote = await getCartQuote(cart);
     summaryHost.innerHTML = summaryMarkup(quote, true);
@@ -990,37 +966,58 @@ async function initCheckout() {
   }
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (submitting || !form.reportValidity()) return;
     const currentCart = getCart();
     if (!currentCart.length) return window.location.assign("/cart.html");
+    saveDraft();
     const popup = window.open("about:blank", "_blank");
     const values = new FormData(form);
     const customer = {
       name: String(values.get("customer_name") || "").trim(),
       phone: String(values.get("phone") || "").trim(),
-      address: String(values.get("address") || "").trim(),
+      house: String(values.get("house") || "").trim(),
+      street: String(values.get("street") || "").trim(),
+      landmark: String(values.get("landmark") || "").trim(),
       city: String(values.get("city") || "").trim(),
       state: String(values.get("state") || "").trim(),
+      pincode: String(values.get("pincode") || "").trim(),
+      delivery_notes: String(values.get("delivery_notes") || "").trim(),
     };
     const button = byId("place-order");
     const errorHost = byId("checkout-error");
+    submitting = true;
     button.disabled = true;
+    button.textContent = "Saving your request…";
     errorHost.textContent = "";
     try {
-      const result = await api("/api/orders", { method: "POST", body: { customer, items: cartItemsForQuote(currentCart) } });
-      const whatsappUrl = result.whatsapp_url;
-      if (popup && !popup.closed) popup.location.href = whatsappUrl;
-      else window.location.href = whatsappUrl;
-      form.innerHTML = '<div class="order-reference"><span>WHATSAPP ORDER REQUEST</span><strong>Request saved</strong><span class="order-status-pill">' + escapeHtml(result.id) + '</span></div><p class="confirmation-copy">Your order request is saved. WhatsApp opened with the order details; press Send there to contact the showroom.</p><p class="checkout-legal">The showroom will confirm availability, delivery, and final price. No payment is collected here.</p>';
+      let key = "";
+      try { key = sessionStorage.getItem(requestKey) || ""; } catch (_error) {}
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        bytes[6] = (bytes[6] & 15) | 64;
+        bytes[8] = (bytes[8] & 63) | 128;
+        const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+        key = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+        try { sessionStorage.setItem(requestKey, key); } catch (_error) {}
+      }
+      const result = await api("/api/orders", { method: "POST", body: { customer, idempotency_key: key, items: cartItemsForQuote(currentCart) } });
+      try { sessionStorage.removeItem(draftKey); sessionStorage.removeItem(requestKey); } catch (_error) {}
+      if (popup && !popup.closed) { popup.location.href = result.whatsapp_url; popup.opener = null; }
+      else window.location.href = result.whatsapp_url;
+      form.innerHTML = '<div class="order-reference"><span>WHATSAPP ORDER REQUEST</span><strong>Request saved · unpaid</strong><span class="order-status-pill">' + escapeHtml(result.id) + '</span></div><p class="confirmation-copy">Your request is pending showroom confirmation. WhatsApp opened with the order details; press Send there to contact the showroom.</p><p class="checkout-legal">Delivery charges and final price will be confirmed by the showroom. No payment has been collected.</p>';
     } catch (error) {
       if (popup && !popup.closed) popup.close();
+      if (error.status === 409) {
+        try { sessionStorage.removeItem(requestKey); } catch (_storageError) {}
+      }
+      submitting = false;
       button.disabled = false;
-      button.textContent = "Continue to WhatsApp";
+      button.textContent = "Send order request on WhatsApp";
       errorHost.textContent = error.message || "We could not prepare the WhatsApp message. Please try again.";
     }
   });
 }
-
 function initConfirmation() {
   if (!byId("confirmation-ref")) return;
   byId("confirmation-ref").textContent = "WhatsApp request";

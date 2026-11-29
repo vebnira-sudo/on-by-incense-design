@@ -3,6 +3,10 @@ fastapi>=0.115,<1.0
 starlette>=0.46,<1.0
 uvicorn[standard]>=0.34,<1.0
 python-multipart>=0.0.20,<1.0
+SQLAlchemy>=2.0.36,<3.0
+psycopg[binary]>=3.2.3,<4.0
+alembic>=1.14,<2.0
+python-dotenv>=1.0.1,<2.0
 
 # FastAPI TestClient dependency used by tests/test_backend.py.
 httpx>=0.28,<1.0
