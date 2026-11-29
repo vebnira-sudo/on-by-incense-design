@@ -26,7 +26,7 @@ import database_store
 from database import DatabaseNotConfigured, database_error_message, database_url, get_db
 from sqlalchemy.exc import OperationalError
 from business_api import INDIA_TZ
-from models import Base, Customer, OrderPayment, Product, ProductCategory, Quotation, StoreOrder
+from models import AdminUser, Base, Customer, OrderPayment, Product, ProductCategory, Quotation, StoreOrder
 
 
 class BusinessApiTests(unittest.TestCase):
@@ -151,6 +151,68 @@ class BusinessApiTests(unittest.TestCase):
                 "rotated-expiry-test-code-with-at-least-32-characters", later,
             )
             self.assertGreater(rotated["expires_at"], later)
+
+    def test_database_admin_recovery_uses_saved_master_and_preserves_business_data(self):
+        factory = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
+        old_password = "Original Admin Password 123!"
+        saved_master = "  Original Master Password 456!  "
+        with Session(self.engine) as session:
+            session.add(AdminUser(
+                username="owner",
+                password_hash=server.password_hash(old_password),
+                master_password_hash=server.password_hash(saved_master),
+            ))
+            session.commit()
+            before = {
+                "products": session.query(Product).count(),
+                "customers": session.query(Customer).count(),
+                "quotations": session.query(Quotation).count(),
+                "orders": session.query(StoreOrder).count(),
+            }
+
+        recovered_password = "Recovered Admin Password 789!"
+        changed_env_password = "Different Bootstrap Password 890!"
+        with patch("database_store.get_session_factory", return_value=factory), patch.dict(os.environ, {
+            "DATABASE_URL": "isolated-test-database-url",
+            "INITIAL_ADMIN_PASSWORD": changed_env_password,
+            "INITIAL_MASTER_PASSWORD": saved_master,
+            "RESET_ADMIN_FROM_ENV": "false",
+        }):
+            # Bootstrap variables must not silently replace credentials on an existing admin.
+            server.initialize_admin_from_environment()
+            self.assertTrue(server.verify_hash(old_password, server.admin_data()["password_hash"]))
+
+            rejected = self.client.post("/api/admin/recover", json={
+                "recovery_password": "Incorrect Master Password 567!",
+                "new_password": recovered_password,
+            })
+            self.assertEqual(rejected.status_code, 400)
+
+            response = self.client.post("/api/admin/recover", json={
+                "recovery_password": saved_master,
+                "new_password": recovered_password,
+            })
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertTrue(response.json()["recovered_with_master_password"])
+            self.assertEqual(response.json()["recovery_code"], "")
+
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": old_password}).status_code, 401)
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": "bad password"}).status_code, 401)
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": recovered_password}).status_code, 200)
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": changed_env_password}).status_code, 401)
+
+            with Session(self.engine) as session:
+                after = {
+                    "products": session.query(Product).count(),
+                    "customers": session.query(Customer).count(),
+                    "quotations": session.query(Quotation).count(),
+                    "orders": session.query(StoreOrder).count(),
+                }
+                self.assertEqual(before, after)
+                product = session.get(Product, self.product_id)
+                customer = session.get(Customer, uuid.UUID(self.customer_id))
+                self.assertEqual(product.name, "Oak Sofa")
+                self.assertEqual(customer.name, "Test Customer")
 
     def tearDown(self):
         self.client_context.__exit__(None, None, None)

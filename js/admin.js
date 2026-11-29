@@ -1186,7 +1186,8 @@ async function initialize() {
     if ($("recovery-new-password").value !== $("recovery-confirm-password").value) return fieldMessage("recovery-error", "The new passwords do not match.", true);
     const button = $("recovery-submit"); setBusy(button, true, "Changing password…");
     try {
-      const result = await api("/api/admin/recover", { method: "POST", body: { recovery_password: $("recovery-secret").value.trim(), new_password: $("recovery-new-password").value } });
+      // Recovery passwords are secrets, not search text; preserve intentional spaces.
+      const result = await api("/api/admin/recover", { method: "POST", body: { recovery_password: $("recovery-secret").value, new_password: $("recovery-new-password").value } });
       $("recovery-form").reset(); recoveryFromDashboard = false; showDashboard(); await loadDashboard();
       if (result.recovery_code) alert(`Password changed. Save this replacement recovery code now; it will only be shown once:\n\n${result.recovery_code}`);
       notify(result.recovered_with_master_password ? "Admin password reset. Your master recovery password is still active." : "Password changed. Your replacement recovery code was shown once.");
