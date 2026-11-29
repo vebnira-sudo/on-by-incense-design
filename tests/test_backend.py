@@ -16,7 +16,6 @@ os.environ["LEGACY_JSON_MODE"] = "true"
 os.environ["INITIAL_ADMIN_PASSWORD"] = ""
 os.environ["INITIAL_MASTER_PASSWORD"] = ""
 os.environ["INITIAL_ADMIN_SETUP_CODE"] = ""
-os.environ["RESET_ADMIN_FROM_ENV"] = "false"
 
 import server
 
@@ -458,7 +457,7 @@ class StoreBackendFlowTests(unittest.TestCase):
         missing_pin = self.client.post("/api/orders", json={"idempotency_key": "afaf33b7-5d28-4a82-9d82-760be89f49ea", "items": mixed_items, "customer": {**customer, "pincode": ""}})
         self.assertEqual(missing_pin.status_code, 400)
 
-    def test_environment_reset_updates_only_admin_once_and_preserves_recovery(self):
+    def test_bootstrap_environment_never_overwrites_initialized_admin(self):
         self.set_up_admin()
         sentinels = {
             "products": [{"id": 81, "name": "Saved Chair"}],
@@ -471,50 +470,21 @@ class StoreBackendFlowTests(unittest.TestCase):
         for name, value in sentinels.items():
             server.write_json(name, value)
         saved_data = {name: server.read_json(name) for name in sentinels}
-        original_admin_hash = server.admin_data()["password_hash"]
-        new_password = "Railway Admin Password 123!"
-        new_master = "Railway Master Password 456!"
-        reset_env = {
-            "RESET_ADMIN_FROM_ENV": "true",
-            "INITIAL_ADMIN_PASSWORD": new_password,
-            "INITIAL_MASTER_PASSWORD": new_master,
-        }
-
-        with patch.dict(os.environ, reset_env):
-            with patch.dict(os.environ, {"INITIAL_MASTER_PASSWORD": ""}):
-                with self.assertRaises(RuntimeError):
-                    server.initialize_admin_from_environment()
-            self.assertEqual(server.admin_data()["password_hash"], original_admin_hash)
-
-            self.assertEqual(self.client.get("/api/admin/products").status_code, 200)
+        original = server.admin_data()
+        original_password_hash = original["password_hash"]
+        original_master_hash = original["master_password_hash"]
+        with patch.dict(os.environ, {
+            "INITIAL_ADMIN_PASSWORD": "Ignored Bootstrap Admin 234!",
+            "INITIAL_MASTER_PASSWORD": "Ignored Bootstrap Master 567!",
+        }):
             server.initialize_admin_from_environment()
-            self.assertTrue(server.admin_data()["environment_reset_applied"])
-            self.assertEqual(self.client.get("/api/admin/products").status_code, 401)
-            self.assertEqual(self.client.post("/api/admin/login", json={"password": "Strong Password 123!"}).status_code, 401)
-            self.assertEqual(self.client.post("/api/admin/login", json={"password": new_password}).status_code, 200)
-            self.assertEqual(self.client.post("/api/admin/recover", json={"recovery_password": "Master Recovery 456!", "new_password": "Wrong Master Reset 567!"}).status_code, 400)
-
-            recovered = self.client.post("/api/admin/recover", json={"recovery_password": new_master, "new_password": "Recovered Railway Admin 789!"})
-            self.assertEqual(recovered.status_code, 200, recovered.text)
-            self.assertTrue(recovered.json()["recovered_with_master_password"])
-
-            os.environ["INITIAL_ADMIN_PASSWORD"] = "Ignored Replacement Admin 234!"
-            os.environ["INITIAL_MASTER_PASSWORD"] = "Ignored Replacement Master 567!"
+            self.assertEqual(server.admin_data()["password_hash"], original_password_hash)
+            self.assertEqual(server.admin_data()["master_password_hash"], original_master_hash)
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": "Ignored Bootstrap Admin 234!"}).status_code, 401)
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": "Strong Password 123!"}).status_code, 200)
+            # A second initialization call models another application startup.
             server.initialize_admin_from_environment()
-            self.client.post("/api/admin/logout")
-            self.assertEqual(self.client.post("/api/admin/login", json={"password": "Recovered Railway Admin 789!"}).status_code, 200)
-            self.assertEqual(self.client.post("/api/admin/login", json={"password": "Ignored Replacement Admin 234!"}).status_code, 401)
-
-            current_hash = server.admin_data()["password_hash"]
-            os.environ["RESET_ADMIN_FROM_ENV"] = "false"
-            server.initialize_admin_from_environment()
-            self.assertNotIn("environment_reset_applied", server.admin_data())
-            self.assertEqual(server.admin_data()["password_hash"], current_hash)
-            os.environ.pop("RESET_ADMIN_FROM_ENV")
-            os.environ["INITIAL_ADMIN_PASSWORD"] = "Another Ignored Admin 345!"
-            os.environ["INITIAL_MASTER_PASSWORD"] = "Another Ignored Master 678!"
-            server.initialize_admin_from_environment()
-            self.assertEqual(server.admin_data()["password_hash"], current_hash)
+            self.assertEqual(server.admin_data()["password_hash"], original_password_hash)
 
         self.assertEqual({name: server.read_json(name) for name in sentinels}, saved_data)
 

@@ -23,7 +23,6 @@ os.environ["LEGACY_JSON_MODE"] = "true"
 os.environ["INITIAL_ADMIN_PASSWORD"] = ""
 os.environ["INITIAL_MASTER_PASSWORD"] = ""
 os.environ["INITIAL_ADMIN_SETUP_CODE"] = ""
-os.environ["RESET_ADMIN_FROM_ENV"] = "false"
 
 import server
 import database_store
@@ -180,7 +179,6 @@ class BusinessApiTests(unittest.TestCase):
             "DATABASE_URL": "isolated-test-database-url",
             "INITIAL_ADMIN_PASSWORD": changed_env_password,
             "INITIAL_MASTER_PASSWORD": saved_master,
-            "RESET_ADMIN_FROM_ENV": "false",
         }):
             # Bootstrap variables must not silently replace credentials on an existing admin.
             server.initialize_admin_from_environment()
@@ -206,6 +204,16 @@ class BusinessApiTests(unittest.TestCase):
             self.assertEqual(valid_login.status_code, 200)
             self.assertEqual(self.client.post("/api/admin/login", json={"password": changed_env_password}).status_code, 401)
 
+            changed_password = "Changed Admin Password 890!"
+            changed = self.client.post("/api/admin/change-password", json={
+                "current_password": recovered_password,
+                "new_password": changed_password,
+            })
+            self.assertEqual(changed.status_code, 200, changed.text)
+            self.assertEqual(self.client.post("/api/admin/login", json={"password": recovered_password}).status_code, 401)
+            valid_login = self.client.post("/api/admin/login", json={"password": changed_password})
+            self.assertEqual(valid_login.status_code, 200)
+
             # Database-backed sessions survive loss of process-local session state.
             persisted_cookie = valid_login.cookies.get(server.COOKIE_NAME)
             self.assertTrue(persisted_cookie)
@@ -217,6 +225,8 @@ class BusinessApiTests(unittest.TestCase):
                 self.assertTrue(status.json()["initialized"])
                 self.assertTrue(status.json()["authenticated"])
                 self.assertEqual(restarted_client.get("/api/admin/products").status_code, 200)
+                restarted_client.post("/api/admin/logout")
+                self.assertEqual(restarted_client.post("/api/admin/login", json={"password": changed_password}).status_code, 200)
 
             with Session(self.engine) as session:
                 after = {

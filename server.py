@@ -175,22 +175,17 @@ def copy_starting_images() -> None:
         
 
 def initialize_admin_from_environment() -> None:
-    """Bootstrap a new admin, or apply one explicitly requested reset once."""
+    """Bootstrap a new admin once; later credential changes use the admin flows."""
     if os.getenv("DATABASE_URL", "").strip():
         from database_store import admin_data as database_admin_data, write_admin_data
 
         data = database_admin_data()
-        reset_requested = os.getenv("RESET_ADMIN_FROM_ENV", "").strip().lower() in {"true", "1", "yes"}
-        if not reset_requested and data.pop("environment_reset_applied", False):
-            write_admin_data(data)
-        if not reset_requested and data.get("initialized"):
-            return
-        if reset_requested and data.get("environment_reset_applied"):
+        if data.get("initialized"):
             return
         password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
         master_password = os.getenv("INITIAL_MASTER_PASSWORD", "")
         if not password and not master_password:
-            if PRODUCTION_MODE and not (os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip() and not reset_requested):
+            if PRODUCTION_MODE and not os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip():
                 raise RuntimeError("Set INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD for first production startup.")
             return
         if not password or not master_password:
@@ -204,29 +199,16 @@ def initialize_admin_from_environment() -> None:
             raise RuntimeError("INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD must be different.")
         data.update({"initialized": True, "password_hash": password_hash(password),
                      "master_password_hash": password_hash(master_password), "updated_at": now_iso()})
-        if reset_requested:
-            data["environment_reset_applied"] = True
         write_admin_data(data)
-        if reset_requested:
-            clear_admin_sessions()
         return
     data = admin_data()
-    reset_requested = os.getenv("RESET_ADMIN_FROM_ENV", "").strip().lower() in {"true", "1", "yes"}
-
-    if not reset_requested:
-        if data.pop("environment_reset_applied", False):
-            write_json("admin", data)
-        if data.get("initialized"):
-            return
+    if data.get("initialized"):
+        return
 
     password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
     master_password = os.getenv("INITIAL_MASTER_PASSWORD", "")
-    if reset_requested and data.get("initialized") and data.get("environment_reset_applied"):
-        return
     if not password and not master_password:
         if PRODUCTION_MODE:
-            if reset_requested:
-                raise RuntimeError("Set INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD to reset production admin access.")
             raise RuntimeError("Set INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD for first production startup.")
         return
     if not password or not master_password:
@@ -244,15 +226,8 @@ def initialize_admin_from_environment() -> None:
         "master_password_hash": password_hash(master_password),
         "updated_at": now_iso(),
     })
-    if reset_requested:
-        data["environment_reset_applied"] = True
-    else:
-        data.setdefault("recovery_hash", "")
+    data.setdefault("recovery_hash", "")
     write_json("admin", data)
-    if reset_requested:
-        clear_admin_sessions()
-        _login_attempts.clear()
-        _recovery_attempts.clear()
 
 
 def session_key(token: str) -> str:

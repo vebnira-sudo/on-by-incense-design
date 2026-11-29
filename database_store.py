@@ -374,8 +374,7 @@ def admin_data() -> dict[str, Any]:
         if row is None:
             return {"initialized": False, "password_hash": "", "recovery_hash": "", "master_password_hash": ""}
         return {"initialized": True, "password_hash": row.password_hash, "recovery_hash": row.recovery_hash,
-                "master_password_hash": row.master_password_hash, "user_id": str(row.id),
-                "environment_reset_applied": row.environment_reset_applied}
+                "master_password_hash": row.master_password_hash, "user_id": str(row.id)}
 
 
 def write_admin_data(data: dict[str, Any]) -> None:
@@ -391,7 +390,6 @@ def write_admin_data(data: dict[str, Any]) -> None:
         row.password_hash = str(data.get("password_hash", row.password_hash))
         row.recovery_hash = str(data.get("recovery_hash", row.recovery_hash))
         row.master_password_hash = str(data.get("master_password_hash", row.master_password_hash))
-        row.environment_reset_applied = bool(data.get("environment_reset_applied", row.environment_reset_applied))
         challenge = session.get(BusinessSetting, ADMIN_SETUP_CHALLENGE_KEY)
         if challenge is not None:
             session.delete(challenge)
