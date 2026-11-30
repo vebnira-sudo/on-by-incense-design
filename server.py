@@ -67,6 +67,8 @@ SEED_DATA_DIR = configured_path("SEED_DATA_DIR", ROOT / "seed_data")
 COOKIE_NAME = "onby_admin_session"
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 PASSWORD_ROUNDS = 600_000
+DEFAULT_ADMIN_PASSWORD = "Onbyincensedesign@1234"
+DEFAULT_MASTER_PASSWORD = "Masterpassword@1234!@#$"
 DEFAULT_WHATSAPP_NUMBER = "+91 92172 99927"
 SECTIONS = ("products", "settings", "discounts", "orders", "enquiries", "admin")
 SEED_SECTIONS = ("products", "settings", "discounts")
@@ -129,6 +131,12 @@ def initialize_storage(bootstrap_admin: bool = False) -> None:
     if os.getenv("DATABASE_URL", "").strip():
         if bootstrap_admin:
             initialize_admin_from_environment()
+            if admin_data().get("initialized"):
+                # The database row remains the owner identity for persistent
+                # sessions; its password fields are never used for login.
+                from database_store import write_admin_data
+
+                write_admin_data(admin_data())
         return
     for name in SECTIONS:
         path = DATA_DIR / f"{name}.json"
@@ -175,49 +183,28 @@ def copy_starting_images() -> None:
         
 
 def initialize_admin_from_environment() -> None:
-    """Bootstrap a new admin once; later credential changes use the admin flows."""
-    if os.getenv("DATABASE_URL", "").strip():
-        from database_store import admin_data as database_admin_data, write_admin_data
-
-        data = database_admin_data()
-        if data.get("initialized"):
-            return
-        password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
-        master_password = os.getenv("INITIAL_MASTER_PASSWORD", "")
-        if not password and not master_password:
-            if PRODUCTION_MODE and not os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip():
-                raise RuntimeError("Set INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD for first production startup.")
-            return
-        if not password or not master_password:
-            raise RuntimeError("Set both INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD.")
-        try:
-            password = validate_password(password)
-            master_password = validate_password(master_password)
-        except HTTPException as exc:
-            raise RuntimeError("Admin passwords must be 12+ characters with upper/lowercase, a number, and a symbol.") from exc
-        if hmac.compare_digest(password, master_password):
-            raise RuntimeError("INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD must be different.")
-        data.update({"initialized": True, "password_hash": password_hash(password),
-                     "master_password_hash": password_hash(master_password), "updated_at": now_iso()})
-        write_admin_data(data)
-        return
+    """Initialize credentials in admin.json; it is the sole credential source."""
     data = admin_data()
     if data.get("initialized"):
         return
 
-    password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
-    master_password = os.getenv("INITIAL_MASTER_PASSWORD", "")
-    if not password and not master_password:
-        if PRODUCTION_MODE:
-            raise RuntimeError("Set INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD for first production startup.")
-        return
-    if not password or not master_password:
-        raise RuntimeError("Set both INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD.")
+    # Migrate an existing account once when no JSON credentials file exists.
+    admin_path = DATA_DIR / "admin.json"
+    if not admin_path.exists() and os.getenv("DATABASE_URL", "").strip():
+        from database_store import admin_data as database_admin_data
+
+        legacy_data = database_admin_data()
+        if legacy_data.get("initialized"):
+            write_json("admin", legacy_data, keep_backup=False)
+            return
+
+    password = os.getenv("INITIAL_ADMIN_PASSWORD") or DEFAULT_ADMIN_PASSWORD
+    master_password = os.getenv("INITIAL_MASTER_PASSWORD") or DEFAULT_MASTER_PASSWORD
     try:
         password = validate_password(password)
         master_password = validate_password(master_password)
     except HTTPException as exc:
-        raise RuntimeError("Production admin passwords must be 12+ characters with upper/lowercase, a number, and a symbol.") from exc
+        raise RuntimeError("Admin passwords must be 12+ characters with upper/lowercase, a number, and a symbol.") from exc
     if hmac.compare_digest(password, master_password):
         raise RuntimeError("INITIAL_ADMIN_PASSWORD and INITIAL_MASTER_PASSWORD must be different.")
     data.update({
@@ -275,9 +262,8 @@ def _file_lock():
 def read_json(name: str) -> Any:
     if name not in (*SECTIONS, "images"):
         raise ValueError("Unknown data file")
-    if os.getenv("DATABASE_URL", "").strip():
+    if os.getenv("DATABASE_URL", "").strip() and name != "admin":
         from database_store import (
-            admin_data as database_admin_data,
             image_index,
             list_enquiries,
             list_orders,
@@ -295,8 +281,6 @@ def read_json(name: str) -> Any:
             return {"records": list_orders()}
         if name == "enquiries":
             return {"records": list_enquiries()}
-        if name == "admin":
-            return database_admin_data()
         if name == "images":
             return image_index()
     with _file_lock():
@@ -322,17 +306,14 @@ def _read_json_unlocked(name: str) -> Any:
 def write_json(name: str, value: Any, keep_backup: bool = True) -> None:
     if name not in (*SECTIONS, "images"):
         raise ValueError("Unknown data file")
-    if os.getenv("DATABASE_URL", "").strip():
-        from database_store import write_admin_data, write_setting_group
+    if os.getenv("DATABASE_URL", "").strip() and name != "admin":
+        from database_store import write_setting_group
 
         if name == "settings":
             write_setting_group("settings", value if isinstance(value, dict) else {})
             return
         if name == "discounts":
             write_setting_group("discounts", value if isinstance(value, dict) else {})
-            return
-        if name == "admin":
-            write_admin_data(value if isinstance(value, dict) else {})
             return
         if name == "products":
             save_product_rows(_rows_from_product_data(value))
@@ -1110,8 +1091,8 @@ async def admin_setup(request: Request) -> dict[str, str]:
             raise HTTPException(403, "The setup code has expired. Update INITIAL_ADMIN_SETUP_CODE and restart the service.") from exc
         except AdminSetupCodeInvalid as exc:
             raise HTTPException(403, "The one-time setup code is incorrect. Check INITIAL_ADMIN_SETUP_CODE in the service environment.") from exc
-    else:
-        write_json("admin", {"initialized": True, "password_hash": password_digest, "master_password_hash": master_digest, "recovery_hash": recovery_digest, "updated_at": now_iso()})
+    write_json("admin", {"initialized": True, "password_hash": password_digest, "master_password_hash": master_digest, "recovery_hash": recovery_digest, "updated_at": now_iso()})
+    if not database_configured:
         _setup_code_expires_at = 0
     token = secrets.token_urlsafe(32)
     start_admin_session(token, time.time() + 12 * 60 * 60)

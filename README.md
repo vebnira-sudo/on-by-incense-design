@@ -50,16 +50,14 @@ If Windows says it cannot find Python, install Python 3.12 or newer and enable *
 ## First-time admin setup
 
 1. Start the server and leave its window open.
-2. Open <http://127.0.0.1:8000/admin.html>. The first visit shows **Create Admin Password**.
-3. Choose a strong Admin password and a different strong master recovery password. Each must have at least 12 characters, with upper and lower case letters, a number, and a symbol.
-4. Copy the one-time backup code shown after setup and keep it somewhere private. It is not saved in plain text and cannot be shown again.
-5. The dashboard opens after setup. Future visits use the password-only login. If the Admin password is forgotten, choose **Forgot your password?** and use the master recovery password to set a new one. While signed in, the **Change Password** page also has a recovery option.
+2. Open <http://127.0.0.1:8000/admin.html> and sign in with the initial Admin password `Onbyincensedesign@1234`.
+3. The initial master recovery password is `Masterpassword@1234!@#$`. Change both passwords after signing in using **Account access**.
 
-Local first-time setup does not need a code. If you are setting up through a remote reverse proxy, use `/admin-setup.html` and the one-time code printed in the server window. The one-time backup code is a fallback and is replaced after use. Admin and master recovery passwords are stored as server-side hashes.
+Admin and master recovery passwords are stored as server-side hashes in `DATA_DIR/admin.json` (by default `json/admin.json`). Keep this file private and on persistent storage.
 
 ## Where the store keeps data
 
-With `DATABASE_URL` configured, PostgreSQL stores products, categories, customers, quotations and price snapshots, leads, follow-ups, online orders, business settings, admin credentials, and hashed admin sessions. Alembic migrations create the schema; the server never drops or resets tables. Old JSON files are import sources only and the importer leaves them unchanged.
+With `DATABASE_URL` configured, PostgreSQL stores products, categories, customers, quotations and price snapshots, leads, follow-ups, online orders, business settings, and hashed admin sessions. Admin credentials are read from `DATA_DIR/admin.json`. Alembic migrations create the schema; the server never drops or resets tables. Old business JSON files are import sources only and the importer leaves them unchanged.
 
 The showroom visit management feature has been retired. Existing `showroom_visits` and `showroom_visit_products` tables are kept unchanged as historical data. The active app has no visit screens or API routes; the one-time legacy importer only checks these tables to avoid importing over existing records.
 
@@ -110,15 +108,15 @@ If any private file was already committed to GitHub, `.gitignore` alone does not
    python -c "import secrets; print(secrets.token_urlsafe(48))"
    ```
 
-   Set the generated value directly in Railway's Variables screen. Keep `SESSION_SECRET` for every deployment. After the first successful deployment, remove `INITIAL_ADMIN_PASSWORD` and `INITIAL_MASTER_PASSWORD` from Railway Variables; the saved password hashes on the volume will keep working, and later deploys will not reset the account.
+   Set the generated value directly in Railway's Variables screen and keep `SESSION_SECRET` stable across deployments. On first startup, the app creates `admin.json` with the default Admin and master recovery passwords shown above. You can optionally set `INITIAL_ADMIN_PASSWORD` and `INITIAL_MASTER_PASSWORD` to choose different first passwords.
 
    You can leave `IMAGE_DIR` unset; it defaults to `/data/images`. Set it only if you intentionally want another image path within the mounted volume.
 
-### Reset an already initialized Railway admin
+### Change or recover admin access
 
-If an existing production admin password is not working, update `INITIAL_ADMIN_PASSWORD` and `INITIAL_MASTER_PASSWORD` in Railway Variables, then temporarily set `RESET_ADMIN_FROM_ENV=true` and redeploy. The server validates both values, stores new password hashes in PostgreSQL, and clears active sessions. It does not change products, orders, enquiries, images, discounts, or store settings. Passwords and hashes are never written to logs.
+To change an existing Admin password, sign in at `/admin.html` and use the password-change form. If you cannot sign in, use **Forgot your password?** and enter the master recovery password. Admin password changes are saved to `DATA_DIR/admin.json`; they do not change business records.
 
-The reset marker is stored in PostgreSQL so leaving the flag on cannot reapply those values after the owner changes passwords. After confirming the new Admin and master recovery passwords work, set `RESET_ADMIN_FROM_ENV=false`, remove both `INITIAL_*_PASSWORD` variables, and redeploy. This clears the one-time reset marker without changing the saved credentials. To trigger another reset later, first deploy once with the flag false, then set new values and turn it true.
+Changing `INITIAL_ADMIN_PASSWORD` or `INITIAL_MASTER_PASSWORD` does not change an initialized account. Keep `DATA_DIR/admin.json` and `SESSION_SECRET` persistent across deployments so credentials and sessions remain available.
 
 ### 3. Set startup and health check
 
@@ -128,7 +126,7 @@ The Dockerfile uses this production command, with Railway's `PORT` expanded at r
 uvicorn server:app --host 0.0.0.0 --port $PORT
 ```
 
-The `:app` is required because `server.py` defines the FastAPI object as `app`. In Railway service settings, set the health check path to **`/api/health`**, then deploy. Apply `alembic upgrade head` before deployment. The app refuses production startup if the volume, PostgreSQL connection, supported migration, session secret, or first admin passwords are missing. Admin passwords are hashed before saving; production session cookies are `HttpOnly`, `SameSite=Strict`, and `Secure`.
+The `:app` is required because `server.py` defines the FastAPI object as `app`. In Railway service settings, set the health check path to **`/api/health`**, then deploy. Apply `alembic upgrade head` before deployment. The app refuses production startup if the volume, PostgreSQL connection, supported migration, or session secret are missing. Admin passwords are hashed before saving; production session cookies are `HttpOnly`, `SameSite=Strict`, and `Secure`.
 
 Leave Railway's dashboard **Start Command** override blank so the Dockerfile command runs. If you choose to override it, use `/bin/sh -c "exec uvicorn server:app --host 0.0.0.0 --port $PORT"` so the container shell expands `PORT`. Set the restart policy to **On Failure** and keep one replica while uploaded images use the single mounted volume.
 
