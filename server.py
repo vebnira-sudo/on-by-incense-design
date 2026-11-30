@@ -183,21 +183,13 @@ def copy_starting_images() -> None:
         
 
 def initialize_admin_from_environment() -> None:
-    """Initialize credentials in admin.json; it is the sole credential source."""
+    """Create or upgrade credentials in admin.json; it is the sole source."""
     data = admin_data()
-    if data.get("initialized"):
+    if data.get("initialized") and data.get("credential_version") == 2:
         return
 
-    # Migrate an existing account once when no JSON credentials file exists.
-    admin_path = DATA_DIR / "admin.json"
-    if not admin_path.exists() and os.getenv("DATABASE_URL", "").strip():
-        from database_store import admin_data as database_admin_data
-
-        legacy_data = database_admin_data()
-        if legacy_data.get("initialized"):
-            write_json("admin", legacy_data, keep_backup=False)
-            return
-
+    # Version 2 makes deployments use the configured defaults on first start,
+    # including upgrades from the old database-backed password flow.
     password = os.getenv("INITIAL_ADMIN_PASSWORD") or DEFAULT_ADMIN_PASSWORD
     master_password = os.getenv("INITIAL_MASTER_PASSWORD") or DEFAULT_MASTER_PASSWORD
     try:
@@ -211,9 +203,10 @@ def initialize_admin_from_environment() -> None:
         "initialized": True,
         "password_hash": password_hash(password),
         "master_password_hash": password_hash(master_password),
+        "recovery_hash": "",
+        "credential_version": 2,
         "updated_at": now_iso(),
     })
-    data.setdefault("recovery_hash", "")
     write_json("admin", data)
 
 
@@ -810,27 +803,11 @@ async def prevent_api_caching(request: Request, call_next):
 
 @app.on_event("startup")
 def startup() -> None:
-    global _setup_code_expires_at
     if PRODUCTION_MODE:
         from database import check_database
 
         check_database()
     initialize_storage(bootstrap_admin=True)
-    if not admin_data().get("initialized"):
-        if os.getenv("DATABASE_URL", "").strip():
-            from database_store import ensure_admin_setup_challenge
-
-            setup_code = os.getenv("INITIAL_ADMIN_SETUP_CODE", "").strip()
-            if not setup_code:
-                raise RuntimeError("Configure INITIAL_ADMIN_SETUP_CODE securely, or set both initial admin password environment variables.")
-            challenge = ensure_admin_setup_challenge(setup_code)
-            if challenge["initialized"]:
-                return
-            _setup_code_expires_at = challenge["expires_at"].timestamp()
-        else:
-            _setup_code_expires_at = time.time() + 24 * 60 * 60
-        print("\nON BY INCENSE DESIGN first-time admin setup")
-        print("Admin setup is incomplete. Use /admin-setup.html with the configured setup code. The code is not written to logs.\n")
 
 
 @app.get("/api/health")

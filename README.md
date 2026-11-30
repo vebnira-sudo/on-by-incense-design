@@ -47,13 +47,13 @@ If Windows says it cannot find Python, install Python 3.12 or newer and enable *
 .\.venv\Scripts\python.exe -m uvicorn server:app --reload
 ```
 
-## First-time admin setup
+## Admin login
 
 1. Start the server and leave its window open.
 2. Open <http://127.0.0.1:8000/admin.html> and sign in with the initial Admin password `Onbyincensedesign@1234`.
 3. The initial master recovery password is `Masterpassword@1234!@#$`. Change both passwords after signing in using **Account access**.
 
-Admin and master recovery passwords are stored as server-side hashes in `DATA_DIR/admin.json` (by default `json/admin.json`). Keep this file private and on persistent storage.
+The server creates `DATA_DIR/admin.json` automatically on startup and stores password hashes there. No setup page, setup code, or admin-password environment variables are required. Keep this file on persistent storage. When upgrading from the previous database-backed login, the first startup switches to the defaults above; business data is not changed.
 
 ## Where the store keeps data
 
@@ -99,8 +99,8 @@ If any private file was already committed to GitHub, `.gitignore` alone does not
    | `DATABASE_URL` | Private connection URL for the managed PostgreSQL database. |
    | `STORAGE_DIR` | `/data` |
    | `SESSION_SECRET` | A random secret with at least 32 characters; generate one as shown below. |
-   | `INITIAL_ADMIN_PASSWORD` | A new strong owner password, 12+ characters with upper/lowercase, a number, and a symbol. |
-   | `INITIAL_MASTER_PASSWORD` | A different strong recovery password with the same requirements. |
+   | `INITIAL_ADMIN_PASSWORD` | Optional override for the default Admin password. |
+   | `INITIAL_MASTER_PASSWORD` | Optional override for the default master recovery password. |
 
    Do not use `admin123`. Do not put real values in `.env.example`, `Dockerfile`, or GitHub. Generate the session secret on your computer with:
 
@@ -108,7 +108,7 @@ If any private file was already committed to GitHub, `.gitignore` alone does not
    python -c "import secrets; print(secrets.token_urlsafe(48))"
    ```
 
-   Set the generated value directly in Railway's Variables screen and keep `SESSION_SECRET` stable across deployments. On first startup, the app creates `admin.json` with the default Admin and master recovery passwords shown above. You can optionally set `INITIAL_ADMIN_PASSWORD` and `INITIAL_MASTER_PASSWORD` to choose different first passwords.
+   Set the generated value directly in Railway's Variables screen and keep `SESSION_SECRET` stable across deployments. No admin setup step is needed: first startup creates `admin.json` with the default passwords above. Leave both `INITIAL_*_PASSWORD` variables unset to use those defaults.
 
    You can leave `IMAGE_DIR` unset; it defaults to `/data/images`. Set it only if you intentionally want another image path within the mounted volume.
 
