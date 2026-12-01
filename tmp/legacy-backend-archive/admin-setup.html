@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#171714" />
+    <title>Set Up Store Admin | ON BY INCENSE DESIGN</title>
+    <link rel="icon" href="/assets/logos/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <script type="module" src="/js/admin-setup.js"></script>
+  </head>
+  <body data-page="admin">
+    <main class="admin-shell">
+      <div class="admin-brand"><a class="brand" href="/index.html"><img src="/assets/logos/ON_BY_INCENSE_DESIGN_Logo.svg" alt="" width="42" height="42" /><span class="brand-copy"><strong>ON BY <span>INCENSE DESIGN</span></strong><small>STORE ADMIN</small></span></a></div>
+      <section class="admin-login-card" id="setup-card">
+        <p class="eyebrow">ONE-TIME SETUP</p><h1>Set your Admin <em>password.</em></h1>
+        <p>Enter the one-time setup key from the server and choose the password you will use on the Admin page.</p>
+        <form id="setup-form" class="admin-recovery-form">
+          <label class="field-label" for="setup-key">One-time setup key<input class="input" id="setup-key" type="password" autocomplete="off" required /></label>
+          <label class="field-label" for="setup-password">Admin password<input class="input" id="setup-password" type="password" autocomplete="new-password" minlength="12" required /><small>Use 12+ characters with upper and lower case, a number, and a symbol.</small></label>
+          <label class="field-label" for="setup-confirm">Confirm Admin password<input class="input" id="setup-confirm" type="password" autocomplete="new-password" minlength="12" required /></label>
+          <p class="form-error" id="setup-error" role="alert"></p>
+          <button class="button button-dark button-wide" id="setup-submit" type="submit">Set up Admin</button>
+        </form>
+        <section class="hidden" id="recovery-result" aria-live="polite">
+          <h2>Save this recovery code</h2><p>This code is shown only once. Keep it in the owner's password manager.</p>
+          <p class="admin-recovery-code" id="recovery-code-result"></p>
+          <button class="button button-outline-dark" id="copy-recovery-code" type="button">Copy recovery code</button>
+          <a class="button button-dark" href="/admin.html">Open Admin login</a>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

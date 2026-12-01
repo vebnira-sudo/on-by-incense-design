@@ -1,0 +1,7 @@
+{
+  "initialized": true,
+  "password_hash": "pbkdf2_sha256$600000$4255580fcb7c0f36dd5b2ea951224b6a$f25e418f94cbf7b73fcf09b11c0645e6d1e2d65d36162cbb7d7fb15253bb4958",
+  "recovery_hash": "pbkdf2_sha256$600000$f788fa786e08fb43b854dd3e9d4e5425$47db654ad62e1c39a62ee974d81fa6ae2c085a24674717ea4595fb75e210f471",
+  "updated_at": "2026-11-30T23:11:51.615070+00:00",
+  "master_password_hash": "pbkdf2_sha256$600000$ccc823cb14f2639c7ed427ea1d14103b$159b87018a35ab8f6baead44cfe3454bc31ea81ff72ebe51916cc9276081c90b"
+}

@@ -1,0 +1,22 @@
+name = "on-by-incense-design"
+main = "worker.js"
+compatibility_date = "2026-11-12"
+workers_dev = true
+
+[assets]
+directory = ".."
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/media/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "on-by-incense-design"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "on-by-incense-design-media"
+
+# Add BOOTSTRAP_SECRET with `npx wrangler secret put BOOTSTRAP_SECRET`.
+# Never put secrets in this file or in browser JavaScript.

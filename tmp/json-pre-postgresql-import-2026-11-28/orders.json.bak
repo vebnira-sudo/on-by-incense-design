@@ -1,0 +1,144 @@
+{
+  "records": [
+    {
+      "id": "1434D4040345",
+      "created_at": "2026-11-24T09:45:34.504464+00:00",
+      "status": "Pending showroom confirmation",
+      "customer_name": "demox",
+      "phone": "+97798015992933",
+      "address": "demo msg for check",
+      "city": "demo",
+      "state": "demo",
+      "lines": [
+        {
+          "product_id": 4,
+          "name": "Modern 3-Seater Sofa",
+          "slug": "modern-3-seater-sofa",
+          "quantity": 1,
+          "price_paise": 8999900,
+          "line_total_paise": 8999900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.57 AM (1).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        }
+      ],
+      "subtotal_paise": 8999900,
+      "discount_paise": 0,
+      "total_paise": 8999900
+    },
+    {
+      "id": "A48BEAEED1D1",
+      "created_at": "2026-11-12T19:01:56.147540+00:00",
+      "status": "Pending showroom confirmation",
+      "customer_name": "mnjh",
+      "phone": "+97798015992933",
+      "address": "jkjkldjkldjdjjdjdkjkdd",
+      "city": "dkkjdkldkl",
+      "state": ",msnjs",
+      "lines": [
+        {
+          "product_id": 2,
+          "name": "Coral Executive Chair",
+          "slug": "coral-executive-chair",
+          "quantity": 1,
+          "price_paise": 2999900,
+          "line_total_paise": 2999900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.20.01 AM (2).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 1,
+          "name": "Luxe Chair",
+          "slug": "luxe-chair",
+          "quantity": 1,
+          "price_paise": 2499900,
+          "line_total_paise": 2499900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.58 AM.jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 3,
+          "name": "Boss Table",
+          "slug": "boss-table",
+          "quantity": 1,
+          "price_paise": 4599900,
+          "line_total_paise": 4599900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.57 AM.jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 4,
+          "name": "Modern 3-Seater Sofa",
+          "slug": "modern-3-seater-sofa",
+          "quantity": 1,
+          "price_paise": 8999900,
+          "line_total_paise": 8999900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.57 AM (1).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 5,
+          "name": "Workstation Table",
+          "slug": "workstation-table",
+          "quantity": 1,
+          "price_paise": 3499900,
+          "line_total_paise": 3499900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.58 AM (1).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 6,
+          "name": "Waiting Chair",
+          "slug": "waiting-chair",
+          "quantity": 1,
+          "price_paise": 1499900,
+          "line_total_paise": 1499900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.58 AM (2).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 7,
+          "name": "Center Table",
+          "slug": "center-table",
+          "quantity": 1,
+          "price_paise": 1999900,
+          "line_total_paise": 1999900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.20.00 AM (2).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 9,
+          "name": "L-Shaped Sofa",
+          "slug": "l-shaped-sofa",
+          "quantity": 1,
+          "price_paise": 12599900,
+          "line_total_paise": 12599900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.20.00 AM.jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        },
+        {
+          "product_id": 11,
+          "name": "Wooden Dining Table",
+          "slug": "wooden-dining-table",
+          "quantity": 1,
+          "price_paise": 5499900,
+          "line_total_paise": 5499900,
+          "image": "/images/WhatsApp Image 2026-11-11 at 10.19.59 AM (1).jpeg",
+          "on_sale": false,
+          "discount_eligible": true
+        }
+      ],
+      "subtotal_paise": 44199100,
+      "discount_paise": 6629865,
+      "total_paise": 37569235
+    }
+  ]
+}

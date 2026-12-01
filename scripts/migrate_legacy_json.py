@@ -53,7 +53,7 @@ def source_dir() -> Path:
     data = os.getenv("DATA_DIR", "").strip()
     if data:
         return Path(data).expanduser().resolve()
-    storage = os.getenv("STORAGE_DIR", "").strip()
+    storage = os.getenv("STORAGE_DIR", "").strip() or os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
     return (Path(storage).expanduser().resolve() / "json") if storage else ROOT / "json"
 
 

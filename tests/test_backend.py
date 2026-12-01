@@ -1,5 +1,5 @@
-import json
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -566,6 +566,93 @@ class StoreBackendFlowTests(unittest.TestCase):
 
 
 class RailwayStorageTests(unittest.TestCase):
+    def test_json_storage_defaults_to_railway_volume(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            volume = Path(temporary).resolve()
+            with patch.dict(os.environ, {
+                "RAILWAY_VOLUME_MOUNT_PATH": str(volume),
+                "STORAGE_DIR": "",
+                "DATA_DIR": "",
+            }, clear=True):
+                self.assertEqual(server.configured_storage_root(), volume)
+                self.assertEqual(server.configured_data_dir(), volume / "json")
+
+    def test_startup_preserves_existing_json_records_and_admin_credentials(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            volume = Path(temporary).resolve()
+            data_dir = volume / "json"
+            image_dir = volume / "images"
+            data_dir.mkdir()
+            originals = {
+                "products": [{"id": 51, "name": "Keep this product"}],
+                "settings": {"business_name": "Keep this store"},
+                "discounts": {"tiers": [{"min_items": 3, "percent": 7}]},
+                "orders": {"records": [{"id": "KEEP-ORDER"}]},
+                "enquiries": {"records": [{"id": "KEEP-ENQUIRY"}]},
+                "admin": {
+                    "initialized": True,
+                    "password_hash": "preserve-admin-hash",
+                    "master_password_hash": "preserve-master-hash",
+                    "recovery_hash": "preserve-recovery-hash",
+                },
+            }
+            original_bytes = {}
+            for name, value in originals.items():
+                path = data_dir / f"{name}.json"
+                path.write_text(json.dumps(value), encoding="utf-8")
+                original_bytes[name] = path.read_bytes()
+            patches = [
+                patch.object(server, "STORAGE_ROOT", volume),
+                patch.object(server, "DATA_DIR", data_dir),
+                patch.object(server, "IMAGE_DIR", image_dir),
+                patch.object(server, "PRODUCT_IMAGE_DIR", image_dir / "products"),
+                patch.object(server, "HOMEPAGE_IMAGE_DIR", image_dir / "homepage" / "hero"),
+                patch.object(server, "PRODUCTION_MODE", False),
+                patch.object(server, "RAILWAY_MODE", False),
+            ]
+            with patch.dict(os.environ, {"DATABASE_URL": "", "LEGACY_JSON_MODE": "true"}, clear=True):
+                for item in patches:
+                    item.start()
+                try:
+                    server.initialize_storage(bootstrap_admin=True)
+                    for name, saved_bytes in original_bytes.items():
+                        self.assertEqual((data_dir / f"{name}.json").read_bytes(), saved_bytes)
+                finally:
+                    for item in reversed(patches):
+                        item.stop()
+
+    def test_database_credentials_migrate_only_into_missing_json_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data_dir = Path(temporary) / "json"
+            legacy_admin = {
+                "initialized": True,
+                "password_hash": "existing-admin-hash",
+                "master_password_hash": "existing-master-hash",
+                "recovery_hash": "existing-recovery-hash",
+                "user_id": "existing-admin-id",
+            }
+            with patch.object(server, "DATA_DIR", data_dir), \
+                    patch.dict(os.environ, {"DATABASE_URL": "configured"}, clear=True), \
+                    patch("database_store.admin_data", return_value=legacy_admin):
+                server.initialize_admin_from_environment()
+                saved = json.loads((data_dir / "admin.json").read_text(encoding="utf-8"))
+                self.assertEqual(saved, legacy_admin)
+                original_bytes = (data_dir / "admin.json").read_bytes()
+                server.initialize_admin_from_environment()
+                self.assertEqual((data_dir / "admin.json").read_bytes(), original_bytes)
+
+    def test_missing_json_primary_is_restored_from_backup(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data_dir = Path(temporary)
+            backup_data = {"records": [{"id": "KEEP-BACKUP-ORDER"}]}
+            backup_path = data_dir / "orders.json.bak"
+            backup_path.write_text(json.dumps(backup_data), encoding="utf-8")
+            original_backup = backup_path.read_bytes()
+            with patch.object(server, "DATA_DIR", data_dir):
+                server.restore_json_backups(("orders",))
+                self.assertEqual(server.read_json("orders"), backup_data)
+                self.assertEqual(backup_path.read_bytes(), original_backup)
+
     def test_production_requires_postgres_before_initializing_json_storage(self):
         with tempfile.TemporaryDirectory() as temporary:
             storage = Path(temporary)

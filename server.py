@@ -43,6 +43,16 @@ def configured_path(variable: str, fallback: Path) -> Path:
     return Path(value).expanduser().resolve() if value else fallback.resolve()
 
 
+def configured_storage_root() -> Path:
+    volume = os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
+    return configured_path("STORAGE_DIR", Path(volume) if volume else ROOT)
+
+
+def configured_data_dir(storage_root: Path | None = None) -> Path:
+    root = storage_root if storage_root is not None else configured_storage_root()
+    return configured_path("DATA_DIR", root / "json")
+
+
 def configured_public_site_url() -> str:
     """Return a validated HTTPS origin for canonical and crawler URLs."""
     value = os.getenv("PUBLIC_SITE_URL", "").strip().rstrip("/")
@@ -57,8 +67,8 @@ def configured_public_site_url() -> str:
 
 
 volume_root = os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
-STORAGE_ROOT = configured_path("STORAGE_DIR", Path(volume_root) if volume_root else ROOT)
-DATA_DIR = configured_path("DATA_DIR", STORAGE_ROOT / "json")
+STORAGE_ROOT = configured_storage_root()
+DATA_DIR = configured_data_dir(STORAGE_ROOT)
 IMAGE_DIR = configured_path("IMAGE_DIR", STORAGE_ROOT / "images")
 PRODUCT_IMAGE_DIR = IMAGE_DIR / "products"
 HOMEPAGE_IMAGE_DIR = IMAGE_DIR / "homepage" / "hero"
@@ -129,6 +139,7 @@ def initialize_storage(bootstrap_admin: bool = False) -> None:
 
     copy_starting_images()
     if os.getenv("DATABASE_URL", "").strip():
+        restore_json_backups(("admin",))
         if bootstrap_admin:
             initialize_admin_from_environment()
             if admin_data().get("initialized"):
@@ -138,6 +149,7 @@ def initialize_storage(bootstrap_admin: bool = False) -> None:
 
                 write_admin_data(admin_data())
         return
+    restore_json_backups((*SECTIONS, "images"))
     for name in SECTIONS:
         path = DATA_DIR / f"{name}.json"
         if not path.exists():
@@ -183,13 +195,24 @@ def copy_starting_images() -> None:
         
 
 def initialize_admin_from_environment() -> None:
-    """Create or upgrade credentials in admin.json; it is the sole source."""
+    """Seed missing credentials or safely copy existing DB credentials once."""
     data = admin_data()
-    if data.get("initialized") and data.get("credential_version") == 2:
+    if data.get("initialized"):
         return
 
-    # Version 2 makes deployments use the configured defaults on first start,
-    # including upgrades from the old database-backed password flow.
+    # Existing credential fields are preserved even if an old file was marked
+    # uninitialized. Only a blank/missing credentials file can be initialized.
+    if os.getenv("DATABASE_URL", "").strip():
+        from database_store import admin_data as database_admin_data
+
+        legacy_data = database_admin_data()
+        if legacy_data.get("initialized"):
+            if _write_admin_if_empty(legacy_data):
+                return
+            data = admin_data()
+            if data.get("initialized") or any(data.get(key) for key in ("password_hash", "master_password_hash", "recovery_hash")):
+                return
+
     password = os.getenv("INITIAL_ADMIN_PASSWORD") or DEFAULT_ADMIN_PASSWORD
     master_password = os.getenv("INITIAL_MASTER_PASSWORD") or DEFAULT_MASTER_PASSWORD
     try:
@@ -203,11 +226,28 @@ def initialize_admin_from_environment() -> None:
         "initialized": True,
         "password_hash": password_hash(password),
         "master_password_hash": password_hash(master_password),
-        "recovery_hash": "",
-        "credential_version": 2,
+        "recovery_hash": str(data.get("recovery_hash", "")),
         "updated_at": now_iso(),
     })
-    write_json("admin", data)
+    _write_admin_if_empty(data)
+
+
+def _write_admin_if_empty(value: dict[str, Any]) -> bool:
+    """Write only when the file has no existing credentials; never replace it."""
+    with _file_lock():
+        path = DATA_DIR / "admin.json"
+        current = _read_json_unlocked("admin")
+        if not isinstance(current, dict):
+            return False
+        if current.get("initialized") or any(
+            current.get(key) for key in ("password_hash", "master_password_hash", "recovery_hash")
+        ):
+            return False
+        replacement = {**current, **value}
+        _write_json_unlocked("admin", replacement, keep_backup=False)
+        if _read_json_unlocked("admin") != replacement:
+            raise RuntimeError("Saved admin credentials could not be verified after writing admin.json.")
+        return True
 
 
 def session_key(token: str) -> str:
@@ -283,6 +323,12 @@ def read_json(name: str) -> Any:
 def _read_json_unlocked(name: str) -> Any:
     path = DATA_DIR / f"{name}.json"
     if not path.exists():
+        backup = path.with_suffix(path.suffix + ".bak")
+        if backup.exists():
+            try:
+                return json.loads(backup.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise HTTPException(500, f"Saved {name} backup could not be read safely.") from exc
         return _initial_json(name)
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -294,6 +340,23 @@ def _read_json_unlocked(name: str) -> Any:
             except (OSError, json.JSONDecodeError):
                 pass
         raise HTTPException(500, f"Saved {name} data could not be read safely.") from exc
+
+
+def restore_json_backups(names: tuple[str, ...]) -> None:
+    """Restore a valid .bak only when its primary JSON file is missing."""
+    with _file_lock():
+        for name in names:
+            path = DATA_DIR / f"{name}.json"
+            backup = path.with_suffix(path.suffix + ".bak")
+            if path.exists() or not backup.exists():
+                continue
+            try:
+                restored = json.loads(backup.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise HTTPException(500, f"Saved {name} backup could not be read safely.") from exc
+            _write_json_unlocked(name, restored, keep_backup=False)
+            if _read_json_unlocked(name) != restored:
+                raise RuntimeError(f"Restored {name}.json could not be verified.")
 
 
 def write_json(name: str, value: Any, keep_backup: bool = True) -> None:

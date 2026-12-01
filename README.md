@@ -53,7 +53,7 @@ If Windows says it cannot find Python, install Python 3.12 or newer and enable *
 2. Open <http://127.0.0.1:8000/admin.html> and sign in with the initial Admin password `Onbyincensedesign@1234`.
 3. The initial master recovery password is `Masterpassword@1234!@#$`. Change both passwords after signing in using **Account access**.
 
-The server creates `DATA_DIR/admin.json` automatically on startup and stores password hashes there. No setup page, setup code, or admin-password environment variables are required. Keep this file on persistent storage. When upgrading from the previous database-backed login, the first startup switches to the defaults above; business data is not changed.
+The server creates `DATA_DIR/admin.json` automatically when no credential file exists and stores password hashes there. Existing initialized JSON credentials are kept. If no credential file exists but an initialized PostgreSQL admin exists, its hashes are copied to JSON without changing them; otherwise the defaults above are used. No setup code or admin-password environment variables are required. Keep this file on persistent storage.
 
 ## Where the store keeps data
 
@@ -71,11 +71,11 @@ Checkout saves a pending order request with server-calculated prices and discoun
 
 ## Deploy on Railway
 
-The customer pages, admin page, images, and `/api/` endpoints run together in one FastAPI service. `Dockerfile` starts the app in production without `--reload`. Configure managed PostgreSQL and set `DATABASE_URL`; mount a persistent volume at `/data` for uploaded image files. The paths can be changed with `STORAGE_DIR` and `IMAGE_DIR`. The public HTTPS domain must be confirmed and set as `PUBLIC_SITE_URL`; production startup stops if it is missing or invalid. FastAPI generates `robots.txt` and `sitemap.xml` from that origin.
+The customer pages, admin page, images, and `/api/` endpoints run together in one FastAPI service. `Dockerfile` starts the app in production without `--reload`. Configure managed PostgreSQL and set `DATABASE_URL`; mount a persistent volume at `/data`. By default, JSON runtime files use `/data/json` and images use `/data/images`; `DATA_DIR`, `STORAGE_DIR`, and `IMAGE_DIR` can override these paths only within the mounted volume. The public HTTPS domain must be confirmed and set as `PUBLIC_SITE_URL`; production startup stops if it is missing or invalid. FastAPI generates `robots.txt` and `sitemap.xml` from that origin.
 
 ### 1. Keep private data out of GitHub
 
-`json/`, `.env`, local backups, temporary files, and tests are excluded from Git and the Docker build. Only `seed_data/products.json`, `seed_data/settings.json`, and `seed_data/discounts.json` are included as safe starting store data. `orders.json`, `enquiries.json`, and `admin.json` are never copied into the Docker image.
+Runtime files in `json/`, `.env`, local backups, temporary files, and tests are excluded from Git; `json/.gitkeep` is the only tracked file there. The Docker build excludes the entire `json/` directory. Only `seed_data/products.json`, `seed_data/settings.json`, and `seed_data/discounts.json` are included as safe starting store data.
 
 Before pushing, check that the private files are ignored:
 
@@ -108,7 +108,7 @@ If any private file was already committed to GitHub, `.gitignore` alone does not
    python -c "import secrets; print(secrets.token_urlsafe(48))"
    ```
 
-   Set the generated value directly in Railway's Variables screen and keep `SESSION_SECRET` stable across deployments. No admin setup step is needed: first startup creates `admin.json` with the default passwords above. Leave both `INITIAL_*_PASSWORD` variables unset to use those defaults.
+   Set the generated value directly in Railway's Variables screen and keep `SESSION_SECRET` stable across deployments. No admin setup step is needed: first startup creates `admin.json` with the defaults above, unless an existing PostgreSQL admin is being safely copied to JSON. Leave both `INITIAL_*_PASSWORD` variables unset to use the defaults for a new account.
 
    You can leave `IMAGE_DIR` unset; it defaults to `/data/images`. Set it only if you intentionally want another image path within the mounted volume.
 
